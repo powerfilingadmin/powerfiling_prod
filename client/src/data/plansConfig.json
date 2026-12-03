@@ -1,65 +1,87 @@
 {
   "salary-basic-itr": {
-    "price": 999
+    "price": 999,
+    "type": "filing"
   },
   "salary-premium": {
-    "price": 1999
+    "price": 1999,
+    "type": "filing"
   },
   "capital-gain": {
-    "price": 2499
+    "price": 2499,
+    "type": "filing"
   },
   "nri-income": {
-    "price": 3499
+    "price": 3499,
+    "type": "filing"
   },
   "business-profession": {
-    "price": 1999
+    "price": 1999,
+    "type": "filing"
   },
   "fo-trading": {
-    "price": 2499
+    "price": 2499,
+    "type": "filing"
   },
   "house-property": {
-    "price": 899
+    "price": 899,
+    "type": "filing"
   },
   "crypto-trading": {
-    "price": 3499
+    "price": 3499,
+    "type": "filing"
   },
   "huf-filing": {
-    "price": 1500
+    "price": 1500,
+    "type": "filing"
   },
   "gst-registration": {
-    "price": 1499
+    "price": 1499,
+    "type": "filing"
   },
   "huf-registration": {
-    "price": 2999
+    "price": 2999,
+    "type": "filing"
   },
   "company-registration": {
-    "price": 6999
+    "price": 6999,
+    "type": "filing"
   },
   "llp-registration": {
-    "price": 4999
+    "price": 4999,
+    "type": "filing"
   },
   "gst-filing": {
-    "price": 999
+    "price": 1099,
+    "type": "month",
+    "yearlyPrice": 11999
   },
   "tds-filing": {
-    "price": 899
+    "price": 899,
+    "type": "filing"
   },
   "pf-esic": {
-    "price": 1499
+    "price": 1499,
+    "type": "filing"
   },
   "test-production-plan": {
-    "price": 1
+    "price": 1,
+    "type": "filing"
   },
   "roc-filing": {
-    "price": 5999
+    "price": 5999,
+    "type": "filing"
   },
   "dsc": {
-    "price": 1499
+    "price": 1499,
+    "type": "filing"
   },
   "startup-india-registration": {
-    "price": 4999
+    "price": 4999,
+    "type": "filing"
   },
   "annual-compliance-filing": {
-    "price": 14999
+    "price": 14999,
+    "type": "year"
   }
 }

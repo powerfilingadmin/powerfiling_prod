@@ -7,10 +7,10 @@ const TDSFiling = () => {
   return (
     <>
       <Helmet>
-        <title>TDS Filing Services Online | TDS Return Filing | LedgerLine</title>
+        <title>TDS Filing Services Online | TDS Return Filing | Powerfiling</title>
         <meta name="description" content="File TDS returns online — Form 24Q, 26Q, 27Q and 27EQ. Expert TDS filing services for businesses, individuals and employers. Avoid notices with timely filing." />
         <meta name="keywords" content="TDS filing, TDS return filing, TDS filing online, TDS return filing online, TDS filing services, income tax TDS, ITR filing, TDS on salary, TDS refund, Form 26Q filing India" />
-        <meta property="og:title" content="TDS Filing Services Online | LedgerLine" />
+        <meta property="og:title" content="TDS Filing Services Online | Powerfiling" />
         <meta property="og:description" content="Expert TDS return filing — Form 24Q, 26Q, 27Q — online, fast and penalty-free." />
         <meta property="og:url" content="https://powerfiling.com/services/tds-filing" />
         <link rel="canonical" href="https://powerfiling.com/services/tds-filing" />

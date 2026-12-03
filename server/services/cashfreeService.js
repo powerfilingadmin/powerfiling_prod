@@ -2,19 +2,30 @@ import axios from 'axios';
 import crypto from 'crypto';
 import AppError from '../utils/AppError.js';
 
-const API_VERSION = process.env.CASHFREE_API_VERSION || '2025-01-01';
+export const getCashfreeMode = () =>
+    (process.env.CASHFREE_ENV || '').trim() === 'production' ? 'production' : 'sandbox';
+
+const getApiVersion = () =>
+    (process.env.CASHFREE_API_VERSION || '').trim() || '2025-01-01';
 
 const getBaseUrl = () =>
-    process.env.CASHFREE_ENV === 'production'
+    getCashfreeMode() === 'production'
         ? 'https://api.cashfree.com/pg'
         : 'https://sandbox.cashfree.com/pg';
 
 const getCredentials = () => {
-    const appId = process.env.CASHFREE_APP_ID;
-    const secretKey = process.env.CASHFREE_SECRET_KEY;
+    const appId = (process.env.CASHFREE_APP_ID || '').trim();
+    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
 
     if (!appId || !secretKey) {
         throw new AppError('Cashfree payment gateway is not configured', 500);
+    }
+
+    const mode = getCashfreeMode();
+    if (mode === 'production' && secretKey.startsWith('cfsk_ma_sandbox_')) {
+        console.warn('[Cashfree] CASHFREE_ENV is production, but CASHFREE_SECRET_KEY is a sandbox key.');
+    } else if (mode === 'sandbox' && secretKey.startsWith('cfsk_ma_prod_')) {
+        console.warn('[Cashfree] CASHFREE_ENV is not production (using sandbox), but CASHFREE_SECRET_KEY is a production key.');
     }
 
     return { appId, secretKey };
@@ -27,7 +38,7 @@ const cashfreeClient = () => {
         headers: {
             'x-client-id': appId,
             'x-client-secret': secretKey,
-            'x-api-version': API_VERSION,
+            'x-api-version': getApiVersion(),
             'Content-Type': 'application/json',
             Accept: 'application/json',
         },
@@ -71,6 +82,7 @@ export const createCashfreeOrder = async ({
         return data;
     } catch (err) {
         const msg = err.response?.data?.message || err.response?.data?.error || err.message;
+        console.error(`[Cashfree] createOrder failed [mode=${getCashfreeMode()}, status=${err.response?.status || 'unknown'}]: ${msg}`);
         throw new AppError(`Cashfree order creation failed: ${msg}`, err.response?.status || 500);
     }
 };
@@ -82,6 +94,7 @@ export const fetchCashfreeOrder = async (orderId) => {
         return data;
     } catch (err) {
         const msg = err.response?.data?.message || err.response?.data?.error || err.message;
+        console.error(`[Cashfree] fetchOrder failed [mode=${getCashfreeMode()}, status=${err.response?.status || 'unknown'}]: ${msg}`);
         throw new AppError(`Cashfree order fetch failed: ${msg}`, err.response?.status || 500);
     }
 };

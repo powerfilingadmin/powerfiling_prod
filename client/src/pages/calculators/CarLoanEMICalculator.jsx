@@ -5,10 +5,10 @@ const CarLoanEMICalculator = () => {
   return (
     <>
       <Helmet>
-        <title>Car Loan EMI Calculator | Monthly EMI & Interest | LedgerLine</title>
+        <title>Car Loan EMI Calculator | Monthly EMI & Interest | Powerfiling</title>
         <meta name="description" content="Calculate your car loan EMI, total interest payable and repayment schedule instantly. Supports new and used car loan rates from all major banks in India." />
         <meta name="keywords" content="car loan EMI calculator, auto loan EMI calculator, vehicle loan calculator, car loan interest calculator India, car loan monthly payment, car finance calculator, ITR filing, income tax filing online" />
-        <meta property="og:title" content="Car Loan EMI Calculator | LedgerLine" />
+        <meta property="og:title" content="Car Loan EMI Calculator | Powerfiling" />
         <meta property="og:description" content="Calculate monthly EMI and total interest for your car loan instantly." />
         <meta property="og:url" content="https://powerfiling.com/calculators/car-loan-emi" />
         <link rel="canonical" href="https://powerfiling.com/calculators/car-loan-emi" />
