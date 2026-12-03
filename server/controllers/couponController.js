@@ -110,7 +110,7 @@ export const generateCode = asyncHandler(async (req, res) => {
 // ── USER — VALIDATE AT CHECKOUT ────────────────────────────────────────────
 
 export const validateCoupon = asyncHandler(async (req, res, next) => {
-    const { code, planId } = req.body;
+    const { code, planId, billingCycle = 'monthly' } = req.body;
     if (!code) return next(new AppError('Please provide a coupon code', 400));
     if (!planId) return next(new AppError('Please provide a plan ID', 400));
 
@@ -129,8 +129,14 @@ export const validateCoupon = asyncHandler(async (req, res, next) => {
     const plan = await Plan.findById(planId);
     if (!plan) return next(new AppError('Plan not found', 400));
 
-    const actualDiscount = Math.min(computeDiscount(coupon, plan.price), plan.price - 1); // never make it free below ₹1
-    const finalPrice = plan.price - actualDiscount;
+    const isYearly = billingCycle === 'yearly';
+    if (isYearly && (!plan.yearlyPrice || plan.yearlyPrice <= 0)) {
+        return next(new AppError('Yearly billing is not available for this plan', 400));
+    }
+    const basePrice = isYearly ? plan.yearlyPrice : plan.price;
+
+    const actualDiscount = Math.min(computeDiscount(coupon, basePrice), basePrice - 1); // never make it free below ₹1
+    const finalPrice = basePrice - actualDiscount;
 
     res.status(200).json({
         success: true,
@@ -143,7 +149,7 @@ export const validateCoupon = asyncHandler(async (req, res, next) => {
             discountType: coupon.discountType,
             discountPercent: coupon.discountPercent,
             actualDiscount,
-            originalPrice: plan.price,
+            originalPrice: basePrice,
             finalPrice
         }
     });
@@ -152,11 +158,13 @@ export const validateCoupon = asyncHandler(async (req, res, next) => {
 // ── USER — SUGGESTED COUPONS FOR A PLAN ────────────────────────────────────
 
 export const getSuggestedCoupons = asyncHandler(async (req, res, next) => {
-    const { planId } = req.query;
+    const { planId, billingCycle = 'monthly' } = req.query;
     if (!planId) return next(new AppError('planId query param is required', 400));
 
     const plan = await Plan.findById(planId);
     if (!plan) return next(new AppError('Plan not found', 400));
+
+    const basePrice = billingCycle === 'yearly' && plan.yearlyPrice > 0 ? plan.yearlyPrice : plan.price;
 
     const now = new Date();
 
@@ -178,7 +186,7 @@ export const getSuggestedCoupons = asyncHandler(async (req, res, next) => {
             discountType: c.discountType,
             discountPercent: c.discountPercent,
             discountAmount: c.discountAmount,
-            estimatedDiscount: computeDiscount(c, plan.price)
+            estimatedDiscount: computeDiscount(c, basePrice)
         }))
         .sort((a, b) => b.estimatedDiscount - a.estimatedDiscount); // best deal first
 

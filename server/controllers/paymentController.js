@@ -36,6 +36,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     const {
         planId,
         serviceId,
+        billingCycle = 'monthly',
         couponCode,
         referralCode,
         referralCoinsUsed = 0,
@@ -56,6 +57,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
         couponCode,
         referralCoinsUsed,
         cashbackCoinsUsed,
+        billingCycle,
     });
 
     const orderId = generateOrderId(req.user.id);
@@ -76,10 +78,11 @@ export const createOrder = asyncHandler(async (req, res, next) => {
         },
         returnUrl: `${clientUrl}/payment-success?order_id={order_id}`,
         notifyUrl: `${serverUrl}/api/v1/payments/webhook`,
-        orderNote: `Purchase: ${pricing.plan.name}`,
+        orderNote: `Purchase: ${pricing.plan.name}${pricing.billingCycle === 'yearly' ? ' (Yearly)' : ''}`,
         orderTags: {
             planId: pricing.plan._id.toString(),
             userId: req.user.id.toString(),
+            billingCycle: pricing.billingCycle,
         },
     });
 
@@ -90,6 +93,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
         serviceId: serviceId || null,
         planName: pricing.plan.name,
         planPrice: pricing.planPrice,
+        billingCycle: pricing.billingCycle,
         referralCoinsUsed: pricing.referralCoinsUsed,
         cashbackCoinsUsed: pricing.cashbackCoinsUsed,
         coinDiscountApplied: pricing.coinDiscountApplied,
@@ -136,7 +140,7 @@ export const confirmPayment = asyncHandler(async (req, res, next) => {
             });
         }
 
-        const { planId, couponCode, referralCode, referralCoinsUsed = 0, cashbackCoinsUsed = 0 } = req.body;
+        const { planId, billingCycle = 'monthly', couponCode, referralCode, referralCoinsUsed = 0, cashbackCoinsUsed = 0 } = req.body;
         if (!planId) return next(new AppError('Plan ID is required for mock payment', 400));
 
         const pricing = await calculateOrderPricing({
@@ -145,6 +149,7 @@ export const confirmPayment = asyncHandler(async (req, res, next) => {
             couponCode,
             referralCoinsUsed,
             cashbackCoinsUsed,
+            billingCycle,
         });
 
         if (Number.isNaN(pricing.finalAmountPaid)) {
@@ -157,6 +162,7 @@ export const confirmPayment = asyncHandler(async (req, res, next) => {
             planId: pricing.plan._id,
             planName: pricing.plan.name,
             planPrice: pricing.planPrice,
+            billingCycle: pricing.billingCycle,
             paymentId: orderId,
             paymentStatus: 'Completed',
             formUnlocked: true,

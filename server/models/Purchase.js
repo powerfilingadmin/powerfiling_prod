@@ -20,6 +20,11 @@ const purchaseSchema = new mongoose.Schema({
         required: true,
         default: 0
     },
+    billingCycle: {
+        type: String,
+        enum: ['monthly', 'yearly'],
+        default: 'monthly',
+    },
     paymentId: {
         type: String,
         required: true,

@@ -97,18 +97,26 @@ const ServiceDetail = () => {
       return; 
     }
     
+    const selectedBillingCycle = hasYearlyOption ? billingCycle : 'monthly';
+    const resolvedAmount =
+      selectedBillingCycle === 'yearly'
+        ? (selectedPlan.yearlyPrice || activeNumericPrice || selectedPlan.price || 0)
+        : (activeNumericPrice || selectedPlan.price || 0);
+
     console.log('Navigating to payment with:', { 
       planId: selectedPlan._id, 
-      amount: activeNumericPrice || selectedPlan.price,
-      planName: service.title
+      amount: resolvedAmount,
+      planName: service.title,
+      billingCycle: selectedBillingCycle
     });
 
     navigate('/payment', { 
       state: { 
         serviceId, 
         planId: selectedPlan._id, 
-        amount: activeNumericPrice || selectedPlan.price || 0, 
-        planName: service.title 
+        amount: resolvedAmount, 
+        planName: selectedBillingCycle === 'yearly' ? `${service.title} (Yearly)` : service.title,
+        billingCycle: selectedBillingCycle
       } 
     });
   };

@@ -219,6 +219,7 @@ export const fulfillPurchaseFromOrder = async ({ orderId, userId }) => {
                 planId: claimed.planId,
                 planName: claimed.planName,
                 planPrice: claimed.planPrice,
+                billingCycle: claimed.billingCycle || 'monthly',
                 paymentId: orderId,
                 paymentStatus: 'Completed',
                 formUnlocked: true,
