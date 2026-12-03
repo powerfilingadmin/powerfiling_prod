@@ -8,7 +8,7 @@ const PaymentGateway = () => {
     const location = useLocation();
     const [amount, setAmount] = useState(0);
 
-    const { serviceId, planId, amount: planPrice, planName, billingCycle = 'monthly' } = location.state || {};
+    const { serviceId, planId, amount: planPrice, planName } = location.state || {};
 
     useEffect(() => {
         if (!planId) {
@@ -53,7 +53,6 @@ const PaymentGateway = () => {
                     planId={planId}
                     planName={planName}
                     amount={amount}
-                    billingCycle={billingCycle}
                 />
 
                 <div className="flex justify-center items-center gap-2 text-xs text-slate-500 mt-4">

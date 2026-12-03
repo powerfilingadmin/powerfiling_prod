@@ -21,11 +21,6 @@ const pendingPaymentSchema = new mongoose.Schema(
         serviceId: { type: String, default: null },
         planName: { type: String, required: true },
         planPrice: { type: Number, required: true },
-        billingCycle: {
-            type: String,
-            enum: ['monthly', 'yearly'],
-            default: 'monthly',
-        },
         referralCoinsUsed: { type: Number, default: 0 },
         cashbackCoinsUsed: { type: Number, default: 0 },
         coinDiscountApplied: { type: Number, default: 0 },

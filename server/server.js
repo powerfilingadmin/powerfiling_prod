@@ -66,15 +66,10 @@ const syncPlans = async () => {
         let updatedCount = 0;
         for (const plan of plans) {
             const id = planIdMapping[plan.name];
-            if (id && plansConfig[id]) {
-                const configPrice = plansConfig[id].price;
-                const configYearlyPrice = plansConfig[id].yearlyPrice ?? null;
-                if (plan.price !== configPrice || (plan.yearlyPrice ?? null) !== configYearlyPrice) {
-                    plan.price = configPrice;
-                    plan.yearlyPrice = configYearlyPrice;
-                    await plan.save();
-                    updatedCount++;
-                }
+            if (id && plansConfig[id] && plan.price !== plansConfig[id].price) {
+                plan.price = plansConfig[id].price;
+                await plan.save();
+                updatedCount++;
             }
         }
         console.log(`Database plans synchronized with plansConfig.json (${updatedCount} updated)`);

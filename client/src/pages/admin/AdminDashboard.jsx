@@ -149,7 +149,7 @@ const AdminDashboard = () => {
                 clientEmail: purchase.userId?.email || 'Unknown',
                 clientId: purchase.userId?._id,
                 service: purchase.planId?.name || purchase.planName || 'Tax Plan',
-                amount: `₹${purchase.planPrice || purchase.planId?.price || 0}`,
+                amount: `₹${purchase.planId?.price || purchase.planPrice || 0}`,
                 date: purchase.createdAt,
                 status: purchase.paymentStatus,
                 itrStatus: purchase.itrStatus || 'Pending Filing',
@@ -166,7 +166,7 @@ const AdminDashboard = () => {
                 service: itr.purchaseId?.planId?.name || itr.purchaseId?.planName || 'ITR Filing',
                 date: itr.submittedAt || itr.createdAt,
                 status: itr.status,
-                amount: (itr.purchaseId?.planPrice || itr.purchaseId?.planId?.price) ? `₹${itr.purchaseId?.planPrice || itr.purchaseId.planId?.price}` : '-',
+                amount: (itr.purchaseId?.planId?.price || itr.purchaseId?.planPrice) ? `₹${itr.purchaseId.planId?.price || itr.purchaseId?.planPrice}` : '-',
                 assignedCA: itr.caAssigned?.name || 'Unassigned',
                 itrId: itr._id,
                 originalData: itr

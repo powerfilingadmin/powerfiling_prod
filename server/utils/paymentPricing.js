@@ -20,18 +20,11 @@ export const calculateOrderPricing = async ({
     couponCode,
     referralCoinsUsed = 0,
     cashbackCoinsUsed = 0,
-    billingCycle = 'monthly',
 }) => {
     const plan = await Plan.findById(planId);
     if (!plan) {
         throw new AppError('Plan not found', 404);
     }
-
-    const normalizedBillingCycle = billingCycle === 'yearly' ? 'yearly' : 'monthly';
-    if (normalizedBillingCycle === 'yearly' && (!plan.yearlyPrice || plan.yearlyPrice <= 0)) {
-        throw new AppError('Yearly billing is not available for this plan', 400);
-    }
-    const basePrice = normalizedBillingCycle === 'yearly' ? plan.yearlyPrice : plan.price;
 
     const user = await User.findById(userId);
     if (!user) {
@@ -40,7 +33,7 @@ export const calculateOrderPricing = async ({
 
     const safeReferralCoins = sanitizeCoinAmount(referralCoinsUsed);
     const safeCashbackCoins = sanitizeCoinAmount(cashbackCoinsUsed);
-    const maxCoinDiscount = Math.floor(basePrice * MAX_COIN_DISCOUNT_RATIO);
+    const maxCoinDiscount = Math.floor(plan.price * MAX_COIN_DISCOUNT_RATIO);
     const requestedCoinDiscount = safeReferralCoins + safeCashbackCoins;
 
     if (safeReferralCoins > (user.coins || 0)) {
@@ -68,7 +61,7 @@ export const calculateOrderPricing = async ({
         const alreadyUsed = coupon.usedBy.some((u) => u.userId.toString() === userId.toString());
         if (alreadyUsed) throw new AppError('You have already used this coupon', 400);
 
-        const maxCouponDiscount = Math.max(basePrice - coinDiscountApplied - 1, 0);
+        const maxCouponDiscount = Math.max(plan.price - coinDiscountApplied - 1, 0);
 
     let calculatedCouponDiscount = 0;
 
@@ -76,7 +69,7 @@ export const calculateOrderPricing = async ({
         calculatedCouponDiscount = coupon.discountAmount || 0;
     } else if (coupon.discountType === 'percentage') {
         calculatedCouponDiscount = Math.floor(
-            (basePrice * (coupon.discountPercent || 0)) / 100
+            (plan.price * (coupon.discountPercent || 0)) / 100
         );
 
         // Respect max discount for percentage coupons
@@ -96,7 +89,7 @@ export const calculateOrderPricing = async ({
     validatedCouponCode = coupon.code;
         }
 
-    const finalAmountPaid = Math.max(basePrice - coinDiscountApplied - couponDiscount, 1);
+    const finalAmountPaid = Math.max(plan.price - coinDiscountApplied - couponDiscount, 1);
 
      if (!Number.isFinite(finalAmountPaid)) {
             throw new AppError('Invalid payment calculation', 500);
@@ -105,8 +98,7 @@ export const calculateOrderPricing = async ({
     return {
         plan,
         user,
-        planPrice: basePrice,
-        billingCycle: normalizedBillingCycle,
+        planPrice: plan.price,
         referralCoinsUsed: safeReferralCoins,
         cashbackCoinsUsed: safeCashbackCoins,
         coinDiscountApplied,

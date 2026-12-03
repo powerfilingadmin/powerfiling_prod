@@ -84,7 +84,6 @@ plans.forEach(plan => {
     const id = planIdMapping[plan.name];
     if (id && plansConfig[id]) {
         plan.price = plansConfig[id].price;
-        plan.yearlyPrice = plansConfig[id].yearlyPrice ?? null;
     }
 });
 
