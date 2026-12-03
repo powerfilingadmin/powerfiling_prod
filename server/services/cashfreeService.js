@@ -4,14 +4,25 @@ import AppError from '../utils/AppError.js';
 
 const API_VERSION = process.env.CASHFREE_API_VERSION || '2025-01-01';
 
+export const getCashfreeMode = () => {
+    const env = (process.env.CASHFREE_ENV || '').trim().toLowerCase();
+    if (env === 'production' || env === 'prod') return 'production';
+    if (env === 'sandbox' || env === 'test') return 'sandbox';
+
+    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
+    if (secretKey.startsWith('cfsk_ma_prod_')) return 'production';
+
+    return 'sandbox';
+};
+
 const getBaseUrl = () =>
-    process.env.CASHFREE_ENV === 'production'
+    getCashfreeMode() === 'production'
         ? 'https://api.cashfree.com/pg'
         : 'https://sandbox.cashfree.com/pg';
 
 const getCredentials = () => {
-    const appId = process.env.CASHFREE_APP_ID;
-    const secretKey = process.env.CASHFREE_SECRET_KEY;
+    const appId = (process.env.CASHFREE_APP_ID || '').trim();
+    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
 
     if (!appId || !secretKey) {
         throw new AppError('Cashfree payment gateway is not configured', 500);
