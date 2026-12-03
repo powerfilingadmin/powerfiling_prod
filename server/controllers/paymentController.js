@@ -34,6 +34,7 @@ const normalizePhone = (phone, fallback = '9999999999') => {
 // @route     POST /api/v1/payments/create-order
 // @access    Private
 export const createOrder = asyncHandler(async (req, res, next) => {
+    try {
     const {
         planId,
         serviceId,
@@ -64,6 +65,8 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     const serverUrl = getServerUrl();
    
     console.log("Pricing object:", pricing);
+    console.log("Server url :",serverUrl)
+    console.log("NODE ENV:",process.env.NODE_ENV)
     console.log("Final Amount:", pricing.finalAmountPaid);
     console.log("Type:", typeof pricing.finalAmountPaid);
     const cashfreeOrder = await createCashfreeOrder({
@@ -83,6 +86,10 @@ export const createOrder = asyncHandler(async (req, res, next) => {
             userId: req.user.id.toString(),
         },
     });
+} catch (err) {
+    console.error('[Cashfree] order creation failed:', err.message);
+    return next(new AppError('Payment gateway is unavailable. Please try again shortly.', 502));
+}
 
     await PendingPayment.create({
         orderId,
