@@ -64,7 +64,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     const serverUrl = getServerUrl();
    
     console.log("Pricing object:", pricing);
-    console.log("Server url:",serverUrl)
+    console.log("Server url :",serverUrl)
     console.log("NODE ENV:",process.env.NODE_ENV)
     console.log("Final Amount:", pricing.finalAmountPaid);
     console.log("Type:", typeof pricing.finalAmountPaid);
