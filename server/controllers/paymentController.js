@@ -13,7 +13,6 @@ import { calculateOrderPricing } from '../utils/paymentPricing.js';
 import { fulfillPurchaseFromOrder, notifyPaymentFailed } from '../utils/fulfillPurchase.js';
 import {
     createCashfreeOrder,
-    getCashfreeMode,
     verifyWebhookSignature,
 } from '../services/cashfreeService.js';
 
@@ -109,7 +108,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
         success: true,
         orderId,
         paymentSessionId: cashfreeOrder.payment_session_id,
-        cashfreeMode: getCashfreeMode(),
+        cashfreeMode: process.env.CASHFREE_ENV === 'production' ? 'production' : 'sandbox',
         finalPrice: pricing.finalAmountPaid,
         coinDiscount: pricing.coinDiscountApplied,
         couponDiscount: pricing.couponDiscount,

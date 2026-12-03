@@ -2,28 +2,16 @@ import axios from 'axios';
 import crypto from 'crypto';
 import AppError from '../utils/AppError.js';
 
-const API_VERSION = (process.env.CASHFREE_API_VERSION || '2025-01-01').trim();
-
-export const getCashfreeMode = () => {
-    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
-    if (secretKey.startsWith('cfsk_ma_prod_')) return 'production';
-    if (secretKey.startsWith('cfsk_ma_test_')) return 'sandbox';
-
-    const env = (process.env.CASHFREE_ENV || '').trim().toLowerCase();
-    if (env === 'production' || env === 'prod') return 'production';
-    if (env === 'sandbox' || env === 'test') return 'sandbox';
-
-    return 'sandbox';
-};
+const API_VERSION = process.env.CASHFREE_API_VERSION || '2025-01-01';
 
 const getBaseUrl = () =>
-    getCashfreeMode() === 'production'
+    process.env.CASHFREE_ENV === 'production'
         ? 'https://api.cashfree.com/pg'
         : 'https://sandbox.cashfree.com/pg';
 
 const getCredentials = () => {
-    const appId = (process.env.CASHFREE_APP_ID || '').trim();
-    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
+    const appId = process.env.CASHFREE_APP_ID;
+    const secretKey = process.env.CASHFREE_SECRET_KEY;
 
     if (!appId || !secretKey) {
         throw new AppError('Cashfree payment gateway is not configured', 500);
