@@ -16,8 +16,13 @@ const NotFound = () => (
     <Navbar />
     <main className="flex-1 flex items-center justify-center px-4 py-20">
       <div className="text-center max-w-xl">
+<<<<<<< HEAD
         <p style={{fontSize:"90px"}} className="text-blue-600 font-bold mb-2">404</p>
         <h1 className="text-4xl font-extrabold mb-4">Page not found</h1>
+=======
+        <h1 style={{fontSize:"56px"}} className="text-blue-600 font-bold mb-2">404</h1>
+        <h2 className="text-4xl font-extrabold mb-4">Page not found</h2>
+>>>>>>> af65c1374b8ad6d67367b890aea2f2cc27d495f7
         <p className="text-slate-600 mb-8">
           The page you are looking for does not exist or has moved. Try one of
           these instead:
