@@ -2,15 +2,16 @@ import axios from 'axios';
 import crypto from 'crypto';
 import AppError from '../utils/AppError.js';
 
-const API_VERSION = process.env.CASHFREE_API_VERSION || '2025-01-01';
+const API_VERSION = (process.env.CASHFREE_API_VERSION || '2025-01-01').trim();
 
 export const getCashfreeMode = () => {
+    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
+    if (secretKey.startsWith('cfsk_ma_prod_')) return 'production';
+    if (secretKey.startsWith('cfsk_ma_test_')) return 'sandbox';
+
     const env = (process.env.CASHFREE_ENV || '').trim().toLowerCase();
     if (env === 'production' || env === 'prod') return 'production';
     if (env === 'sandbox' || env === 'test') return 'sandbox';
-
-    const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
-    if (secretKey.startsWith('cfsk_ma_prod_')) return 'production';
 
     return 'sandbox';
 };
