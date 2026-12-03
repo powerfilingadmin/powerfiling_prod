@@ -921,13 +921,22 @@ const formatPrice = (price) => `₹${price.toLocaleString("en-IN")}`;
   ...otherServices,
 ].forEach((service) => {
   if (plansConfig[service.id]) {
-    service.numericPrice = plansConfig[service.id].price;
+    const config = plansConfig[service.id];
+    service.numericPrice = config.price;
+    service.priceType = config.type ?? "filing";
+
+    if (config.yearlyPrice) {
+      service.yearlyNumericPrice = config.yearlyPrice;
+    }
+
     if (service.price && service.price.startsWith("Starting")) {
       service.price = `Starting ${formatPrice(service.numericPrice)}`;
-    } else if (service.price && service.price.includes("/ Year")) {
+    } else if (service.priceType === "year" || (service.price && service.price.includes("/ Year"))) {
       service.price = `${formatPrice(service.numericPrice)} / Year`;
+    } else if (service.priceType === "month") {
+      service.price = `${formatPrice(service.numericPrice)} / Month`;
     } else {
-      service.price = formatPrice(service.numericPrice);
+      service.price = `${formatPrice(service.numericPrice)} / Filing`;
     }
   }
 });

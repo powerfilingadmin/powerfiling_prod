@@ -153,7 +153,7 @@ const IncomeTaxCalculator = () => {
   const handleShare = async () => {
     const url = window.location.href;
     const shareData = {
-      title: "Income Tax Calculator – FY 2025-26 | LedgerLine",
+      title: "Income Tax Calculator – FY 2025-26 | Powerfiling",
       text: "Calculate your income tax under Old & New Regime for FY 2025-26. Free online calculator.",
       url,
     };
@@ -223,10 +223,10 @@ const IncomeTaxCalculator = () => {
   return (
     <>
       <Helmet>
-        <title>Income Tax Calculator FY 2025-26 | Old vs New Regime | LedgerLine</title>
+        <title>Income Tax Calculator FY 2025-26 | Old vs New Regime | Powerfiling</title>
         <meta name="description" content="Free online income tax calculator for FY 2025-26. Compare old vs new regime, calculate tax liability, 87A rebate, and standard deduction instantly." />
         <meta name="keywords" content="income tax calculator, ITR filing, income tax return filing, income tax filing online, file ITR online, ITR filing services, income tax return filing online, tax calculation FY 2025-26, old regime new regime calculator, salary tax calculator India" />
-        <meta property="og:title" content="Income Tax Calculator FY 2025-26 | LedgerLine" />
+        <meta property="og:title" content="Income Tax Calculator FY 2025-26 | Powerfiling" />
         <meta property="og:description" content="Calculate your income tax under Old & New Regime for FY 2025-26. Free, instant, accurate." />
         <meta property="og:url" content="https://powerfiling.com/calculators/income-tax" />
         <link rel="canonical" href="https://powerfiling.com/calculators/income-tax" />

@@ -13,6 +13,7 @@ import { calculateOrderPricing } from '../utils/paymentPricing.js';
 import { fulfillPurchaseFromOrder, notifyPaymentFailed } from '../utils/fulfillPurchase.js';
 import {
     createCashfreeOrder,
+    getCashfreeMode,
     verifyWebhookSignature,
 } from '../services/cashfreeService.js';
 
@@ -33,6 +34,7 @@ const normalizePhone = (phone, fallback = '9999999999') => {
 // @route     POST /api/v1/payments/create-order
 // @access    Private
 export const createOrder = asyncHandler(async (req, res, next) => {
+    try {
     const {
         planId,
         serviceId,
@@ -63,6 +65,8 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     const serverUrl = getServerUrl();
    
     console.log("Pricing object:", pricing);
+    console.log("Server url :",serverUrl)
+    console.log("NODE ENV:",process.env.NODE_ENV)
     console.log("Final Amount:", pricing.finalAmountPaid);
     console.log("Type:", typeof pricing.finalAmountPaid);
     const cashfreeOrder = await createCashfreeOrder({
@@ -82,6 +86,10 @@ export const createOrder = asyncHandler(async (req, res, next) => {
             userId: req.user.id.toString(),
         },
     });
+} catch (err) {
+    console.error('[Cashfree] order creation failed:', err.message);
+    return next(new AppError('Payment gateway is unavailable. Please try again shortly.', 502));
+}
 
     await PendingPayment.create({
         orderId,
@@ -104,7 +112,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
         success: true,
         orderId,
         paymentSessionId: cashfreeOrder.payment_session_id,
-        cashfreeMode: process.env.CASHFREE_ENV === 'production' ? 'production' : 'sandbox',
+        cashfreeMode: getCashfreeMode(),
         finalPrice: pricing.finalAmountPaid,
         coinDiscount: pricing.coinDiscountApplied,
         couponDiscount: pricing.couponDiscount,
