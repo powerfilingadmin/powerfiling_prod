@@ -7,10 +7,10 @@ const GSTFiling = () => {
   return (
     <>
       <Helmet>
-        <title>GST Filing Services Online | GST Return Filing | LedgerLine</title>
+        <title>GST Filing Services Online | GST Return Filing | Powerfiling</title>
         <meta name="description" content="File your GST returns online with expert assistance. GSTR-1, GSTR-3B, GSTR-9 filing services for businesses across India. Fast, accurate and fully online." />
         <meta name="keywords" content="GST filing services, GST return filing, GST filing online, GST return filing online, GST tax filing, GST filing consultant, GST return filing services, GSTR-1, GSTR-3B filing India" />
-        <meta property="og:title" content="GST Filing Services Online | LedgerLine" />
+        <meta property="og:title" content="GST Filing Services Online | Powerfiling" />
         <meta property="og:description" content="Expert GST return filing — GSTR-1, GSTR-3B, GSTR-9 — online, fast and affordable." />
         <meta property="og:url" content="https://powerfiling.com/services/gst-filing" />
         <link rel="canonical" href="https://powerfiling.com/services/gst-filing" />

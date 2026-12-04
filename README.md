@@ -34,8 +34,8 @@ Powerfiling/
 
 ### Clone the Repository
 
-git clone https://github.com/ADIB-AFSAR/LedgerLine.git
-cd LedgerLine
+git clone https://github.com/ADIB-AFSAR/Powerfiling.git
+cd Powerfiling
 
 ### Frontend Setup
 

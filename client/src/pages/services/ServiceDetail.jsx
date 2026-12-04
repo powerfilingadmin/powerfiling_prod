@@ -3,6 +3,8 @@ import { ArrowRight, CheckCircle, Clock, Shield, AlertCircle, Award, ArrowLeft }
 import { useEffect, useState } from 'react';
 import Navbar from '../frontend/Navbar';
 import Footer from '../frontend/Footer';
+import RelatedLinks from '../../components/RelatedLinks';
+import { serviceSeo } from '../../data/seoData';
 import { individualServices, businessServices, registrationServices, otherServices } from '../../data/servicesData';
 import { useAuth } from '../../context/AuthContext';
 import { planMapping } from '../../data/planMapping';
@@ -21,6 +23,7 @@ const ServiceDetail = () => {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [hasActivePurchase, setHasActivePurchase] = useState(false);
   const [activePurchaseId, setActivePurchaseId] = useState(null);
+  const [billingCycle, setBillingCycle] = useState("monthly"); // "monthly" | "yearly"
 
   const allServices = [
     ...individualServices,
@@ -96,7 +99,7 @@ const ServiceDetail = () => {
     
     console.log('Navigating to payment with:', { 
       planId: selectedPlan._id, 
-      amount: service.numericPrice || selectedPlan.price,
+      amount: activeNumericPrice || selectedPlan.price,
       planName: service.title
     });
 
@@ -104,7 +107,7 @@ const ServiceDetail = () => {
       state: { 
         serviceId, 
         planId: selectedPlan._id, 
-        amount: service.numericPrice || selectedPlan.price || 0, 
+        amount: activeNumericPrice || selectedPlan.price || 0, 
         planName: service.title 
       } 
     });
@@ -122,7 +125,22 @@ const ServiceDetail = () => {
   }
 
   const ServiceIcon = service.icon;
-  const displayPrice = service.price;
+  const hasYearlyOption = !!service.yearlyNumericPrice;
+  const activeNumericPrice =
+    hasYearlyOption && billingCycle === "yearly"
+      ? service.yearlyNumericPrice
+      : service.numericPrice;
+  const displayPrice = activeNumericPrice
+    ? `₹${activeNumericPrice.toLocaleString("en-IN")}`
+    : service.price;
+  const priceSuffix =
+    hasYearlyOption && billingCycle === "yearly"
+      ? "/ year"
+      : service.priceType === "month"
+      ? "/ month"
+      : service.priceType === "year"
+      ? "/ year"
+      : "/ filing";
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 font-sans">
@@ -145,16 +163,43 @@ const ServiceDetail = () => {
                 <ServiceIcon size={14} /> {service.title}
               </div>
               <h1 className="text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
-                {service.title}
+                {serviceSeo[serviceId]?.h1 || service.title}
               </h1>
               <p className="text-blue-100 text-lg mb-8 leading-relaxed">
                 {service.description}
               </p>
 
+              {/* Billing toggle — only shown for plans with a yearly option */}
+              {hasYearlyOption && (
+                <div className="inline-flex items-center bg-white/15 border border-white/20 rounded-full p-1 mb-5">
+                  <button
+                    onClick={() => setBillingCycle("monthly")}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all ${
+                      billingCycle === "monthly"
+                        ? "bg-white text-blue-600 shadow"
+                        : "text-white/80 hover:text-white"
+                    }`}
+                  >
+                    Monthly
+                  </button>
+                  <button
+                    onClick={() => setBillingCycle("yearly")}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all ${
+                      billingCycle === "yearly"
+                        ? "bg-white text-blue-600 shadow"
+                        : "text-white/80 hover:text-white"
+                    }`}
+                  >
+                    Yearly
+                    <span className="ml-1.5 text-xs font-bold text-green-300">Save ₹{(service.numericPrice * 12 - service.yearlyNumericPrice).toLocaleString("en-IN")}</span>
+                  </button>
+                </div>
+              )}
+
               {/* Price */}
               <div className="flex items-baseline gap-2 mb-6">
                 <span className="text-5xl font-extrabold">{displayPrice}</span>
-                <span className="text-blue-200 text-base font-medium">/ filing</span>
+                <span className="text-blue-200 text-base font-medium">{priceSuffix}</span>
               </div>
 
               {hasActivePurchase && (
@@ -229,6 +274,9 @@ const ServiceDetail = () => {
                 ))}
               </div>
             </div>
+
+          {/* Related services & calculators (internal linking) */}
+          <RelatedLinks serviceId={serviceId} />
 
           {/* CTA Banner */}
           <div className="bg-blue-600 rounded-3xl p-10 text-center text-white shadow-xl shadow-blue-900/10">

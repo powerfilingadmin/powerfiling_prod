@@ -8,6 +8,99 @@ import { individualServices } from "../../../data/servicesData";
 import { useAuth } from "../../../context/AuthContext";
 import api from "../../../api/axios";
 
+const ServiceCard = ({ service, ServiceIcon, isPurchased, hasYearly }) => {
+  const [billingCycle, setBillingCycle] = useState("monthly");
+
+  const activePrice =
+    hasYearly && billingCycle === "yearly"
+      ? `₹${service.yearlyNumericPrice.toLocaleString("en-IN")} / year`
+      : service.price;
+
+  const yearlySavings = hasYearly
+    ? (service.numericPrice * 12 - service.yearlyNumericPrice).toLocaleString("en-IN")
+    : 0;
+
+  return (
+    <div className="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex flex-col">
+      <div className="text-center mb-6">
+        <div
+          className={`w-12 h-12 ${service.bgColor} rounded-xl flex items-center justify-center mx-auto mb-3`}
+        >
+          <ServiceIcon className={`w-6 h-6 ${service.iconColor}`} />
+        </div>
+        <h3 className="text-xl font-bold text-slate-900 mb-1">{service.title}</h3>
+        <p className="text-slate-600 mb-3 text-sm">{service.description}</p>
+
+        {/* Billing toggle */}
+        {hasYearly && (
+          <div className="inline-flex items-center bg-slate-100 rounded-full p-1 mb-3">
+            <button
+              onClick={() => setBillingCycle("monthly")}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                billingCycle === "monthly"
+                  ? "bg-white text-blue-600 shadow"
+                  : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setBillingCycle("yearly")}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                billingCycle === "yearly"
+                  ? "bg-white text-blue-600 shadow"
+                  : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              Yearly
+              <span className="ml-1 text-green-500 font-bold">Save ₹{yearlySavings}</span>
+            </button>
+          </div>
+        )}
+
+        <div className="text-2xl font-extrabold text-slate-900 mb-4">{activePrice}</div>
+      </div>
+
+      <ul className="space-y-3 mb-8 flex-1">
+        {service.features.map((feature, idx) => (
+          <li key={idx} className="flex items-center gap-3">
+            <div className="w-5 h-5 bg-blue-50 rounded-full flex items-center justify-center">
+              <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
+            </div>
+            <span className="text-slate-700">{feature}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto">
+        {isPurchased ? (
+          <div className="space-y-3">
+            <div className="bg-green-50 text-green-700 py-3.5 rounded-2xl font-bold text-center flex items-center justify-center gap-2 text-sm border border-green-100">
+              <CheckCircle size={18} />
+              Active Plan
+            </div>
+            <Link
+              to={`/services/${service.id}`}
+              className="w-full bg-[#2563eb] text-white py-3.5 px-6 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-900/10 flex items-center justify-center gap-2 group text-sm"
+            >
+              Explore Plan Details
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        ) : (
+          <Link
+            to={`/services/${service.id}`}
+            className="w-full bg-[#2563eb] text-white py-3.5 px-6 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-900/10 flex items-center justify-center gap-2 group text-sm"
+          >
+            Explore Plan Details
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const IndividualITR = () => {
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
@@ -34,10 +127,10 @@ const IndividualITR = () => {
   return (
     <>
       <Helmet>
-        <title>Individual ITR Filing Services | Salary & Capital Gains | LedgerLine</title>
+        <title>Individual ITR Filing Services | Salary & Capital Gains | Powerfiling</title>
         <meta name="description" content="File your individual income tax return (ITR) online with expert assistance. Covers salary, capital gains, NRI income, F&O trading, rental income and more. Fast, accurate, affordable." />
         <meta name="keywords" content="ITR filing, ITR filing online, income tax return filing, income tax filing online, file ITR online, ITR filing services, ITR filing consultant, income tax return filing online, NRI ITR filing, capital gains ITR filing, F&O ITR filing" />
-        <meta property="og:title" content="Individual ITR Filing Services | LedgerLine" />
+        <meta property="og:title" content="Individual ITR Filing Services | Powerfiling" />
         <meta property="og:description" content="Expert individual ITR filing — salary, capital gains, NRI, F&O and more. Online, fast and affordable." />
         <meta property="og:url" content="https://powerfiling.com/services/individual-itr" />
         <link rel="canonical" href="https://powerfiling.com/services/individual-itr" />
@@ -66,66 +159,16 @@ const IndividualITR = () => {
             {individualServices.map((service, index) => {
               const ServiceIcon = service.icon;
               const isPurchased = purchasedPlanNames.includes(service.title);
+              const hasYearly = !!service.yearlyNumericPrice;
 
               return (
-                <div
+                <ServiceCard
                   key={index}
-                  className="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex flex-col"
-                >
-                  <div className="text-center mb-6">
-                    <div
-                      className={`w-12 h-12 ${service.bgColor} rounded-xl flex items-center justify-center mx-auto mb-3`}
-                    >
-                      <ServiceIcon className={`w-6 h-6 ${service.iconColor}`} />
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-1">
-                      {service.title}
-                    </h3>
-                    <p className="text-slate-600 mb-3 text-sm">
-                      {service.description}
-                    </p>
-                    <div className="text-2xl font-extrabold text-slate-900 mb-4">
-                      {service.price}
-                    </div>
-                  </div>
-
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {service.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-center gap-3">
-                        <div className="w-5 h-5 bg-blue-50 rounded-full flex items-center justify-center">
-                          <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
-                        </div>
-                        <span className="text-slate-700">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-auto">
-                    {isPurchased ? (
-                      <div className="space-y-3">
-                        <div className="bg-green-50 text-green-700 py-3.5 rounded-2xl font-bold text-center flex items-center justify-center gap-2 text-sm border border-green-100">
-                          <CheckCircle size={18} />
-                          Active Plan
-                        </div>
-                        <Link
-                          to={`/services/${service.id}`}
-                          className="w-full bg-[#2563eb] text-white py-3.5 px-6 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-900/10 flex items-center justify-center gap-2 group text-sm"
-                        >
-                          Explore Plan Details
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                      </div>
-                    ) : (
-                      <Link
-                        to={`/services/${service.id}`}
-                        className="w-full bg-[#2563eb] text-white py-3.5 px-6 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-900/10 flex items-center justify-center gap-2 group text-sm"
-                      >
-                        Explore Plan Details
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
+                  service={service}
+                  ServiceIcon={ServiceIcon}
+                  isPurchased={isPurchased}
+                  hasYearly={hasYearly}
+                />
               );
             })}
           </div>
