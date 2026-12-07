@@ -800,7 +800,7 @@ const UserDashboard = () => {
           <h3 className="font-bold mb-2">Need Immediate Assistance?</h3>
           <p className="text-purple-100 mb-4">Chat with our support team</p>
           <button
-            onClick={() => window.open('https://wa.me/919784799904', '_blank')}
+            onClick={() => window.open('https://wa.me/919145890096', '_blank')}
             className="bg-white text-blue-600 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-colors"
           >
             Start Live Chat
