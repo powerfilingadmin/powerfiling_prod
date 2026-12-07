@@ -715,6 +715,51 @@ const UserDashboard = () => {
     </div>
   );
 
+  const FaqAccordion = () => {
+    const [openIndex, setOpenIndex] = useState(null);
+    const faqs = [
+      {
+        question: "How do I track my order?",
+        answer: 'Go to "My Orders" in your dashboard. Each order shows its current status and last updated time. You\'ll also receive email updates when your status changes.',
+      },
+      {
+        question: "What documents do I need for ITR filing?",
+        answer: "You'll typically need your PAN card, Aadhaar, Form 16 (from your employer), bank statements, and any investment proofs (80C, 80D, etc.). The exact list depends on your income sources.",
+      },
+      {
+        question: "How long does the filing process take?",
+        answer: "Most filings are completed within 2–3 business days after you submit all required documents. Complex cases (F&O, NRI, capital gains) may take up to 5 business days.",
+      },
+      {
+        question: "Can I get a refund?",
+        answer: "Refunds are available if filing has not yet started. Once our CA has begun work on your return, refunds are not applicable. Contact support@powerfiling.com within 24 hours of purchase to request one.",
+      },
+    ];
+    return (
+      <div className="space-y-3">
+        {faqs.map((faq, index) => (
+          <div key={index} className="bg-slate-50 rounded-xl overflow-hidden border border-slate-200">
+            <button
+              onClick={() => setOpenIndex(openIndex === index ? null : index)}
+              className="w-full flex items-center justify-between p-4 hover:bg-slate-100 transition-colors text-left"
+            >
+              <span className="font-medium text-slate-900">{faq.question}</span>
+              {openIndex === index
+                ? <ChevronUp className="w-5 h-5 text-slate-400 shrink-0" />
+                : <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+              }
+            </button>
+            {openIndex === index && (
+              <div className="px-4 pb-4 pt-2 text-sm text-slate-600 leading-relaxed border-t border-slate-200">
+                {faq.answer}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   const renderHelp = () => (
     <div className="bg-white rounded-2xl shadow-lg p-8">
       <h2 className="text-2xl font-bold text-slate-900 mb-6">Need Help?</h2>
@@ -735,7 +780,7 @@ const UserDashboard = () => {
             <div className="flex items-center gap-3">
               <Phone className="w-5 h-5 text-blue-600" />
               <a
-                href="tel:+911234567890"
+                href="tel:+919145890096"
                 className="text-blue-600 hover:underline"
               >
                 +91 98765 43210
@@ -748,28 +793,16 @@ const UserDashboard = () => {
           <h3 className="font-bold text-slate-900 mb-4">
             Frequently Asked Questions
           </h3>
-          <div className="space-y-3">
-            {[
-              "How do I track my order?",
-              "What documents do I need for ITR filing?",
-              "How long does the filing process take?",
-              "Can I get a refund?",
-            ].map((question, index) => (
-              <button
-                key={index}
-                className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors text-left"
-              >
-                <span className="font-medium text-slate-900">{question}</span>
-                <ChevronRight className="w-5 h-5 text-slate-400" />
-              </button>
-            ))}
-          </div>
+          <FaqAccordion />
         </div>
 
         <div className="bg-blue-600 rounded-xl p-6 text-white shadow-lg shadow-blue-500/10">
           <h3 className="font-bold mb-2">Need Immediate Assistance?</h3>
           <p className="text-purple-100 mb-4">Chat with our support team</p>
-          <button className="bg-white text-blue-600 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
+          <button
+            onClick={() => window.open('https://wa.me/919784799904', '_blank')}
+            className="bg-white text-blue-600 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-colors"
+          >
             Start Live Chat
           </button>
         </div>

@@ -44,12 +44,10 @@ const Navbar = () => {
 
   const navigationItems = [
     {
-      title: "Income Tax Return",
+      title: "ITR",
       icon: <Calculator size={16} />,
       sections: [
         {
-          // title: "ITR Filing Services",
-          // icon: <User size={14} />,
           items: [
             {
               name: "Individual",
@@ -94,8 +92,13 @@ const Navbar = () => {
             },
           ],
         },
+      ],
+    },
+    {
+      title: "Other Filings",
+      icon: <FileBadge size={16} />,
+      sections: [
         {
-          title: "Other Filings",
           items: [
             {
               name: "GST Filing",
@@ -112,71 +115,35 @@ const Navbar = () => {
               icon: <Shield size={14} />,
               path: "/services/pf-esic",
             },
-            // {
-            //   name: "Test Production Plan",
-            //   icon: <Shield size={14} />,
-            //   path: "/services/test-production-plan",
-            // },
             {
-              name:"ROC Filing",
+              name: "ROC Filing",
               icon: <FileBadge size={14} />,
               path: "/services/roc-filing",
             },
             {
-              name:"Digital Signature Certificate",
+              name: "Digital Signature Certificate",
               icon: <PenLine size={14} />,
               path: "/services/dsc",
             },
             {
-              name:"Startup India Registration",
+              name: "Startup India Registration",
               icon: <Rocket size={14} />,
               path: "/services/startup-india-registration",
             },
             {
-              name:"Annual Compliance Filing",
+              name: "Annual Compliance Filing",
               icon: <FileBadge size={14} />,
               path: "/services/annual-compliance-filing",
-            }
+            },
           ],
         },
       ],
-    },
-    {
-      title: "Calculators",
-      icon: <Calculator size={16} />,
-      hubPath: "/calculators",
-      sections: [
-        {
-          title: "Tax Calculators",
-          items: [
-            { name: "Income Tax", icon: <Calculator size={14} />, path: "/calculators/income-tax" },
-            { name: "Old vs New Regime", icon: <Scale size={14} />, path: "/calculators/old-new-regime" },
-            { name: "Salary Tax", icon: <Briefcase size={14} />, path: "/calculators/salary-tax" },
-            { name: "Capital Gains Tax", icon: <TrendingUp size={14} />, path: "/calculators/capital-gain-tax" },
-            { name: "HRA Calculator", icon: <Percent size={14} />, path: "/calculators/hra-calculator" },
-            { name: "TDS Calculator", icon: <Receipt size={14} />, path: "/calculators/tds-calculator" },
-          ],
-        },
-        {
-          title: "Loan Calculators",
-          items: [
-            { name: "Home Loan EMI", icon: <Home size={14} />, path: "/calculators/home-loan-emi" },
-            { name: "Car Loan EMI", icon: <Car size={14} />, path: "/calculators/car-loan-emi" },
-            { name: "Personal Loan EMI", icon: <Wallet size={14} />, path: "/calculators/personal-loan-emi" },
-          ],
-        },
-      ],
-    },
-    {
-      title: "Blog",
-      icon: <BookOpen size={16} />,
-      path: "/blog",
     },
     {
       title: "Contact Us",
       icon: <CreditCard size={14} />,
       path: "/contact",
-    }
+    },
   ];
 
   const handleDropdownToggle = (index) => {

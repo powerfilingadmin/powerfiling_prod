@@ -271,7 +271,7 @@ const BlogDetail = () => {
           <p className="text-sm text-slate-300 text-center">
             To Book a CA —{" "}
             <a
-              href="tel:+919784799904"
+              href="tel:+919145890096"
               className="text-white font-bold text-base hover:text-blue-300 transition-colors"
             >
              97847 99904

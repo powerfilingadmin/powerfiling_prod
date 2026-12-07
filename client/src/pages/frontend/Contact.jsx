@@ -191,7 +191,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <p className="font-semibold text-slate-800">Phone</p>
-                    <p className="text-slate-600 text-sm">+91 97847 99904</p>
+                    <p className="text-slate-600 text-sm">+91 91458 90096</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
