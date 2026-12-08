@@ -11,7 +11,7 @@ const resolveCashfreeMode = () => {
     return 'sandbox';
 };
 
-export default function CheckoutForm({ serviceId, planId, planName, amount: planPrice }) {
+export default function CheckoutForm({ serviceId, planId, planName, amount: planPrice, billingCycle = 'monthly' }) {
     const navigate = useNavigate();
     const [message, setMessage] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -37,11 +37,11 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
     useEffect(() => {    
     if (!planId) return;
     setLoadingSuggestedPlans(true);
-    api.get(`/coupons/suggested?planId=${planId}`)
+    api.get(`/coupons/suggested?planId=${planId}&billingCycle=${billingCycle}`)
         .then(({ data }) => setSuggestedCoupons(data.data || []))
         .catch(() => setSuggestedCoupons([]))
         .finally(() => setLoadingSuggestedPlans(false));
-    }, [planId]);
+    }, [planId, billingCycle]);
 
     // 3. VALIDATE handler (works for both fixed + percentage, backend returns final values):
     const handleApplyCoupon = async (codeOverride) => {
@@ -50,7 +50,7 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
     setCouponValidating(true);
     setCouponMsg({ text: '', type: '' });
     try {
-        const { data } = await api.post('/coupons/validate', { code: codeToApply.trim(), planId });
+        const { data } = await api.post('/coupons/validate', { code: codeToApply.trim(), planId, billingCycle });
         if (data.success) {
             setCouponCode(data.data.code);
             setCouponData(data.data);
@@ -155,6 +155,7 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
             const { data: orderData } = await api.post('/payments/create-order', {
                 planId,
                 serviceId,
+                billingCycle,
                 couponCode: couponData?.code || '',
                 referralCode,
                 referralCoinsUsed: referralCoinsToUse,
@@ -189,6 +190,7 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
                         planName,
                         serviceId,
                         amount: planPrice,
+                        billingCycle,
                     },
                 });
                 return;
@@ -210,6 +212,7 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
                     planName,
                     serviceId,
                     amount: planPrice,
+                    billingCycle,
                 },
             });
         } finally {

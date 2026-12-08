@@ -8,7 +8,7 @@ const PaymentFailure = () => {
     const location = useLocation();
     const notifiedRef = useRef(false);
 
-    const { errorMessage, planId, planName, serviceId, transactionId, amount } = location.state || {};
+    const { errorMessage, planId, planName, serviceId, transactionId, amount, billingCycle } = location.state || {};
 
     useEffect(() => {
         if (!transactionId || notifiedRef.current) return;
@@ -61,7 +61,7 @@ const PaymentFailure = () => {
                                 navigate(`/services/${serviceId}`);
                             } else if (planId) {
                                 navigate('/payment', {
-                                    state: { serviceId, planId, planName, amount },
+                                    state: { serviceId, planId, planName, amount, billingCycle },
                                 });
                             } else {
                                 navigate('/services/individual');

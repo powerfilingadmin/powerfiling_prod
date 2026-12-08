@@ -49,10 +49,13 @@ export const protect = async (req, res, next) => {
 
 export const authorize = (...roles) => {
     return (req, res, next) => {
-        if (!roles.includes(req.user.role)) {
+        if (!req.user || !roles.includes(req.user.role)) {
             return next(
-                new AppError(`User role ${req.user.role} is not authorized to access this route`, 403)
+                new AppError(`User role ${req.user?.role || 'unknown'} is not authorized to access this route`, 403)
             );
+        }
+        if (req.user.role === 'ca' && req.user.adminStatus !== 'approved') {
+            return next(new AppError('CA account is not approved for this action', 403));
         }
         next();
     };

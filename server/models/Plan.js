@@ -10,6 +10,10 @@ const planSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
+    yearlyPrice: {
+        type: Number,
+        default: null
+    },
     type: {
         type: String,
         enum: ['Basic', 'Premium', 'Business'],

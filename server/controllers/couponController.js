@@ -2,6 +2,7 @@ import asyncHandler from '../middlewares/asyncHandler.js';
 import Coupon from '../models/Coupon.js';
 import Plan from '../models/Plan.js';
 import AppError from '../utils/AppError.js';
+import { getEffectivePlanPrice } from '../utils/paymentPricing.js';
 
 // ── Helper: compute discount for a coupon against a plan price ────────────────
 const computeDiscount = (coupon, planPrice) => {
@@ -110,7 +111,7 @@ export const generateCode = asyncHandler(async (req, res) => {
 // ── USER — VALIDATE AT CHECKOUT ────────────────────────────────────────────
 
 export const validateCoupon = asyncHandler(async (req, res, next) => {
-    const { code, planId } = req.body;
+    const { code, planId, billingCycle = 'monthly' } = req.body;
     if (!code) return next(new AppError('Please provide a coupon code', 400));
     if (!planId) return next(new AppError('Please provide a plan ID', 400));
 
@@ -129,8 +130,9 @@ export const validateCoupon = asyncHandler(async (req, res, next) => {
     const plan = await Plan.findById(planId);
     if (!plan) return next(new AppError('Plan not found', 400));
 
-    const actualDiscount = Math.min(computeDiscount(coupon, plan.price), plan.price - 1); // never make it free below ₹1
-    const finalPrice = plan.price - actualDiscount;
+    const effectivePrice = getEffectivePlanPrice(plan, billingCycle);
+    const actualDiscount = Math.min(computeDiscount(coupon, effectivePrice), effectivePrice - 1); // never make it free below ₹1
+    const finalPrice = effectivePrice - actualDiscount;
 
     res.status(200).json({
         success: true,
@@ -143,7 +145,7 @@ export const validateCoupon = asyncHandler(async (req, res, next) => {
             discountType: coupon.discountType,
             discountPercent: coupon.discountPercent,
             actualDiscount,
-            originalPrice: plan.price,
+            originalPrice: effectivePrice,
             finalPrice
         }
     });
@@ -152,12 +154,13 @@ export const validateCoupon = asyncHandler(async (req, res, next) => {
 // ── USER — SUGGESTED COUPONS FOR A PLAN ────────────────────────────────────
 
 export const getSuggestedCoupons = asyncHandler(async (req, res, next) => {
-    const { planId } = req.query;
+    const { planId, billingCycle = 'monthly' } = req.query;
     if (!planId) return next(new AppError('planId query param is required', 400));
 
     const plan = await Plan.findById(planId);
     if (!plan) return next(new AppError('Plan not found', 400));
 
+    const effectivePrice = getEffectivePlanPrice(plan, billingCycle);
     const now = new Date();
 
     // Mongo-safe combined query (single top-level $and avoids duplicate $or keys)
@@ -178,7 +181,7 @@ export const getSuggestedCoupons = asyncHandler(async (req, res, next) => {
             discountType: c.discountType,
             discountPercent: c.discountPercent,
             discountAmount: c.discountAmount,
-            estimatedDiscount: computeDiscount(c, plan.price)
+            estimatedDiscount: computeDiscount(c, effectivePrice)
         }))
         .sort((a, b) => b.estimatedDiscount - a.estimatedDiscount); // best deal first
 

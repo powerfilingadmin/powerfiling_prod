@@ -58,6 +58,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     const {
         planId,
         serviceId,
+        billingCycle = 'monthly',
         couponCode,
         referralCode,
         referralCoinsUsed = 0,
@@ -75,6 +76,7 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     const pricing = await calculateOrderPricing({
         planId,
         userId: req.user.id,
+        billingCycle,
         couponCode,
         referralCoinsUsed,
         cashbackCoinsUsed,
@@ -98,10 +100,11 @@ export const createOrder = asyncHandler(async (req, res, next) => {
         },
         returnUrl: `${clientUrl}/payment-success?order_id={order_id}`,
         notifyUrl,
-        orderNote: `Purchase: ${pricing.plan.name}`,
+        orderNote: `Purchase: ${pricing.plan.name} (${pricing.billingCycle})`,
         orderTags: {
             planId: pricing.plan._id.toString(),
             userId: req.user.id.toString(),
+            billingCycle: pricing.billingCycle,
         },
     });
 

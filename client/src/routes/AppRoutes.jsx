@@ -116,7 +116,14 @@ export default function AppRoutes() {
         
       />
 
-      <Route path='/dashboard/referrals' element={<ReferralDashboard/>}/>
+      <Route
+        path='/dashboard/referrals'
+        element={
+          <PrivateRoute>
+            <ReferralDashboard />
+          </PrivateRoute>
+        }
+      />
       <Route
         path="/order/:orderId"
         element={
@@ -127,7 +134,16 @@ export default function AppRoutes() {
           </PrivateRoute>
         }
       />
-      <Route path="/orderdetails/:id" element={<><Navbar /><OrderDetails /><Footer /></>} />
+      <Route
+        path="/orderdetails/:id"
+        element={
+          <PrivateRoute>
+            <Navbar />
+            <OrderDetails />
+            <Footer />
+          </PrivateRoute>
+        }
+      />
 
       {/* Admin Routes */}
       <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
@@ -135,7 +151,14 @@ export default function AppRoutes() {
       <Route path="/admin/request-access" element={<AdminRequestAccess />} />
       <Route path="/admin/request-status" element={<AdminRequestStatus />} />
       <Route path="/admin/rejected" element={<AdminAccessRejected />} />
-      <Route path="/admin/withdrawals" element={<WithdrawalPanel />} />
+      <Route
+        path="/admin/withdrawals"
+        element={
+          <PrivateRoute adminOnly={true}>
+            <WithdrawalPanel />
+          </PrivateRoute>
+        }
+      />
       <Route
         path="/admin/dashboard"
         element={
