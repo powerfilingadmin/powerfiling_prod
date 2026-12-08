@@ -8,7 +8,7 @@ const PaymentFailure = () => {
     const location = useLocation();
     const notifiedRef = useRef(false);
 
-    const { errorMessage, planName, serviceId, transactionId } = location.state || {};
+    const { errorMessage, planId, planName, serviceId, transactionId, amount } = location.state || {};
 
     useEffect(() => {
         if (!transactionId || notifiedRef.current) return;
@@ -56,9 +56,17 @@ const PaymentFailure = () => {
 
                 <div className="space-y-3">
                     <button
-                        onClick={() => navigate(serviceId ? `/services/${serviceId}` : '/payment', {
-                            state: serviceId ? undefined : location.state,
-                        })}
+                        onClick={() => {
+                            if (serviceId) {
+                                navigate(`/services/${serviceId}`);
+                            } else if (planId) {
+                                navigate('/payment', {
+                                    state: { serviceId, planId, planName, amount },
+                                });
+                            } else {
+                                navigate('/services/individual');
+                            }
+                        }}
                         className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-3 px-6 rounded-xl font-semibold hover:bg-blue-700 transition-colors"
                     >
                         <RefreshCcw size={18} />

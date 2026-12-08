@@ -29,6 +29,7 @@ export const PLAN_REWARD_MAP = {
     'salary (premium)': 100,
     'capital gain': 200,
     'foreign/nri income': 300,
+    'foreign / nri income': 300,
     'business & profession': 200,
     'f&o trading': 300,
     'house property': 100,
@@ -36,12 +37,14 @@ export const PLAN_REWARD_MAP = {
     'huf filing': 150,
     'gst registration': 200,
     'gst filing': 100,
+    'gst return filing': 100,
     'huf registration': 200,
     'company registration': 1000,
     'llp registration': 500,
     'tds filing': 150,
-    'Form 26QB Filing – TDS on Property Purchase':150,
-    'pf & esic': 150
+    'form 26qb filing – tds on property purchase': 150,
+    'pf & esic': 150,
+    'pf & esic registration': 150,
 };
 
 // ── MILESTONE BONUSES ─────────────────────────────────────────────────────────

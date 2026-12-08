@@ -20,8 +20,29 @@ import {
 const generateOrderId = (userId) =>
     `ll_${userId.toString().slice(-6)}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
-const getClientUrl = () => process.env.CLIENT_URL || 'http://localhost:5173';
-const getServerUrl = () => process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5001}`;
+const stripTrailingSlash = (url = '') => url.replace(/\/+$/, '');
+
+const getClientUrl = (req) => {
+    if (process.env.CLIENT_URL) return stripTrailingSlash(process.env.CLIENT_URL.trim());
+    const origin = req?.headers?.origin;
+    if (origin && /^https?:\/\//i.test(origin)) return stripTrailingSlash(origin);
+    return 'http://localhost:5173';
+};
+
+const getServerUrl = (req) => {
+    if (process.env.SERVER_URL) return stripTrailingSlash(process.env.SERVER_URL.trim());
+    const host = req?.get?.('host');
+    if (host) {
+        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+        return `${proto}://${host}`;
+    }
+    return `http://localhost:${process.env.PORT || 5001}`;
+};
+
+const sanitizeEmail = (email) => {
+    const trimmed = String(email || '').trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : 'customer@powerfiling.com';
+};
 
 const normalizePhone = (phone, fallback = '9999999999') => {
     const digits = String(phone || '').replace(/\D/g, '');
@@ -34,7 +55,6 @@ const normalizePhone = (phone, fallback = '9999999999') => {
 // @route     POST /api/v1/payments/create-order
 // @access    Private
 export const createOrder = asyncHandler(async (req, res, next) => {
-    try {
     const {
         planId,
         serviceId,
@@ -61,35 +81,29 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     });
 
     const orderId = generateOrderId(req.user.id);
-    const clientUrl = getClientUrl();
-    const serverUrl = getServerUrl();
-   
-    console.log("Pricing object:", pricing);
-    console.log("Server url :",serverUrl)
-    console.log("NODE ENV:",process.env.NODE_ENV)
-    console.log("Final Amount:", pricing.finalAmountPaid);
-    console.log("Type:", typeof pricing.finalAmountPaid);
+    const clientUrl = getClientUrl(req);
+    const serverUrl = getServerUrl(req);
+    const notifyUrl = serverUrl.startsWith('https://')
+        ? `${serverUrl}/api/v1/payments/webhook`
+        : undefined;
+
     const cashfreeOrder = await createCashfreeOrder({
         orderId,
         amount: pricing.finalAmountPaid,
         customer: {
             customerId: req.user.id.toString(),
-            name: req.user.name,
-            email: req.user.email || 'customer@powerfiling.com',
+            name: (req.user.name || '').trim() || 'Customer',
+            email: sanitizeEmail(req.user.email),
             phone: normalizePhone(req.user.mobile),
         },
         returnUrl: `${clientUrl}/payment-success?order_id={order_id}`,
-        notifyUrl: `${serverUrl}/api/v1/payments/webhook`,
+        notifyUrl,
         orderNote: `Purchase: ${pricing.plan.name}`,
         orderTags: {
             planId: pricing.plan._id.toString(),
             userId: req.user.id.toString(),
         },
     });
-} catch (err) {
-    console.error('[Cashfree] order creation failed:', err.message);
-    return next(new AppError('Payment gateway is unavailable. Please try again shortly.', 502));
-}
 
     await PendingPayment.create({
         orderId,
@@ -262,36 +276,38 @@ export const paymentWebhook = asyncHandler(async (req, res) => {
         return res.status(400).json({ success: false, message: 'Invalid payload' });
     }
 
-    res.status(200).json({ success: true });
-
     const eventType = payload.type;
-    if (eventType !== 'PAYMENT_SUCCESS_WEBHOOK') return;
+    if (eventType !== 'PAYMENT_SUCCESS_WEBHOOK') {
+        return res.status(200).json({ success: true });
+    }
 
     const orderId = payload?.data?.order?.order_id;
-    if (!orderId) return;
+    if (!orderId) {
+        return res.status(200).json({ success: true });
+    }
 
     const pending = await PendingPayment.findOne({ orderId });
     if (!pending) {
         console.error('[Webhook] No pending payment for order:', orderId);
-        return;
+        return res.status(200).json({ success: true });
     }
 
     const webhookUserId = payload?.data?.customer_details?.customer_id;
     if (webhookUserId && pending.userId.toString() !== webhookUserId.toString()) {
         console.error('[Webhook] Customer mismatch for order:', orderId);
-        return;
+        return res.status(200).json({ success: true });
     }
 
-    setImmediate(async () => {
-        try {
-            await fulfillPurchaseFromOrder({
-                orderId,
-                userId: pending.userId.toString(),
-            });
-        } catch (err) {
-            console.error('[Webhook] Fulfillment failed:', err.message);
-        }
-    });
+    try {
+        await fulfillPurchaseFromOrder({
+            orderId,
+            userId: pending.userId.toString(),
+        });
+    } catch (err) {
+        console.error('[Webhook] Fulfillment failed:', err.message);
+    }
+
+    return res.status(200).json({ success: true });
 });
 
 // @desc Check if user has active purchase for a plan

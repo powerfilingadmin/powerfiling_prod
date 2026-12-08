@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { CheckCircle, LayoutDashboard, FileText } from 'lucide-react';
+import { clearReferralCode } from '../../utils/referral/referral';
 import api from '../../api/axios';
 
 const PaymentSuccess = () => {
@@ -45,6 +46,7 @@ const PaymentSuccess = () => {
                 const { data } = await api.post('/payments/confirm', { orderId: orderIdFromUrl });
 
                 if (data.success && data.purchaseId) {
+                    clearReferralCode();
                     setPaymentState({
                         transactionId: orderIdFromUrl,
                         serviceId: data.serviceId || null,
