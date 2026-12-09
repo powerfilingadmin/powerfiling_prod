@@ -31,14 +31,25 @@ export const notifyPaymentFailed = async ({ orderId, userId, reason }) => {
     }
 
     try {
-        await sendEmail({
+        const emailResult = await sendEmail({
             email: user.email,
             subject: 'Payment Not Completed - Powerfiling',
             message: `Your payment for ${pending.planName} was not completed. Reference: ${orderId}. ${reason || ''}`,
             html: getPaymentFailedTemplate(user, pending, { orderId, reason }),
         });
+        if (!emailResult?.id) {
+            await PendingPayment.updateOne(
+                { _id: pending._id },
+                { $set: { failureEmailSent: false } }
+            );
+            return { sent: false };
+        }
         return { sent: true };
     } catch (err) {
+        await PendingPayment.updateOne(
+            { _id: pending._id },
+            { $set: { failureEmailSent: false } }
+        );
         console.error('[Payment] Failed payment email error:', err.message);
         return { sent: false };
     }
