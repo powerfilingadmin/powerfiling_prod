@@ -187,9 +187,25 @@ export const getMyReferral = asyncHandler(async (req, res, next) => {
     }
     const user = await User.findById(req.user._id || req.user.id)
         .select('coins cashbackCoinsExpiresAt cashbackCoins totalReferrals referralTier referralHistory withdrawalRequests name email');
-    
-        console.log("Logged in user:", req.user.id);
-console.log("Expiry:", user.cashbackCoinsExpiresAt);
+
+    if (!user) {
+        return res.status(200).json({
+            success: true,
+            data: {
+                coins: 0,
+                cashbackCoins: 0,
+                cashbackCoinsExpiresAt: null,
+                totalCoins: 0,
+                totalReferrals: 0,
+                referralTier: 'none',
+                referralLink: '',
+                referralCode: '',
+                referralHistory: [],
+                withdrawalRequests: []
+            }
+        });
+    }
+
      // ── Auto-expire cashback coins ─────────────────────────────
     if (user.cashbackCoins > 0 && user.cashbackCoinsExpiresAt && user.cashbackCoinsExpiresAt < new Date()) {
         user.cashbackCoins = 0;
@@ -526,9 +542,11 @@ export const applyDiscountCoins = asyncHandler(async (req, res, next) => {
 
     const user = await User.findById(req.user.id);
 
+    if (!user) return next(new AppError('User not found', 404));
+
     if (user.cashbackCoinsExpiresAt && user.cashbackCoinsExpiresAt < new Date()) {
     // Expired — reset cashback coins
-    await User.findByIdAndUpdate(userId, { cashbackCoins: 0 });
+    await User.findByIdAndUpdate(req.user.id, { cashbackCoins: 0 });
     return next(new AppError('Your cashback coins have expired', 400));
 }
 

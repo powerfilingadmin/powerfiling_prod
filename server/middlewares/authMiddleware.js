@@ -21,12 +21,13 @@ export const protect = async (req, res, next) => {
             const AdminModel = await getAdminModel();
 
             // Get user from the token - check Admin DB first then User DB
+            const sensitiveFields = '-password -otp -otpExpires -mobileOtp -mobileOtpExpires';
             let user = null;
             if (AdminModel) {
-                user = await AdminModel.findById(decoded.id).select('-password');
+                user = await AdminModel.findById(decoded.id).select(sensitiveFields);
             }
             if (!user) {
-                user = await User.findById(decoded.id).select('-password');
+                user = await User.findById(decoded.id).select(sensitiveFields);
             }
             
             req.user = user;

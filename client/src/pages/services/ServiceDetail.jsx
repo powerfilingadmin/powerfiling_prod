@@ -97,12 +97,6 @@ const ServiceDetail = () => {
       return; 
     }
     
-    console.log('Navigating to payment with:', { 
-      planId: selectedPlan._id, 
-      amount: activeNumericPrice || selectedPlan.price,
-      planName: service.title
-    });
-
     const selectedBillingCycle = hasYearlyOption ? billingCycle : 'monthly';
 
     navigate('/payment', { 

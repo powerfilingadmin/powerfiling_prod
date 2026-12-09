@@ -112,7 +112,6 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
     const disableCashback = useReferralCoins && referralCoinsToUse >= maxCoinDiscount;
     const disableReferral = useCashbackCoins && cashbackCoinsToUse >= maxCoinDiscount;
     const finalPrice = Math.max(planPrice - totalCoinDiscount - (couponData?.actualDiscount || 0), 1);
-    console.log(finalPrice)
 
     const handleValidateReferral = async () => {
         if (!referralCode.trim()) return;
