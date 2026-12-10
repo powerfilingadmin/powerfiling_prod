@@ -17,7 +17,6 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { Link } from "react-router-dom";
 import plansConfig from "../../data/plansConfig.json";
-import HomeServicesSection from "../../components/HomeServicesSection";
 import { individualServices } from "../../data/servicesData";
 import HomeServicesSection from "../../components/HomeServicesSection";
 
