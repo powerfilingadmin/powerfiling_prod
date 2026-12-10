@@ -281,28 +281,27 @@ const ServiceDetail = () => {
 
           {/* CTA Banner */}
           <div className="relative bg-blue-600 rounded-2xl overflow-hidden shadow-xl">
-            {/* Dot pattern - right side only */}
             <div className="absolute right-0 top-0 w-1/3 h-full opacity-10"
               style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '16px 16px' }}
             />
-            <div className="relative flex items-stretch">
-              {/* Image — left, flush to bottom */}
+            {/* Mobile: stacked, Desktop: side by side */}
+            <div className="relative flex flex-row items-stretch">
               <img
                 src="/card-img/gst_image.png"
                 alt="GST"
-                className="w-52 h-52 object-contain object-bottom self-end flex-shrink-0 pl-4"
+                className="hidden md:block w-44 h-44 object-contain object-bottom self-end flex-shrink-0 pl-4"
               />
-              {/* Content — left aligned */}
+              {/* Content */}
               <div className="flex-1 flex flex-col justify-center items-center text-center py-8 px-6 text-white">
-                <h2 className="text-3xl font-extrabold mb-1">Ready to Get Started?</h2>
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Ready to Get Started?</h2>
                 <p className="text-blue-100 text-sm mb-5">
                   Let's make tax filing simple and hassle-free for your business needs.
                 </p>
-                <div className="flex flex-wrap gap-3 justify-center">
+                <div className="flex flex-col md:flex-row gap-3 w-full md:w-auto justify-center">
                   <button
                     onClick={handleStartFiling}
                     disabled={loadingPlan || !selectedPlan}
-                    className="bg-white text-blue-600 px-7 py-3 rounded-full font-extrabold hover:bg-blue-50 transition-all shadow-md disabled:opacity-75 disabled:cursor-not-allowed text-sm flex items-center gap-2"
+                    className="bg-white text-blue-600 px-7 py-3 rounded-full font-extrabold hover:bg-blue-50 transition-all shadow-md disabled:opacity-75 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-2"
                   >
                     {loadingPlan ? 'Checking...' : checkingStatus ? 'Verifying...' : hasActivePurchase ? 'Continue Filing' : `Get Started — ${displayPrice}`}
                     <span>→</span>
@@ -311,7 +310,7 @@ const ServiceDetail = () => {
                     href="https://wa.me/+919784799904"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="border-2 border-white/60 text-white px-7 py-3 rounded-full font-semibold hover:bg-white/10 transition-all text-sm flex items-center gap-2"
+                    className="border-2 border-white/60 text-white px-7 py-3 rounded-full font-semibold hover:bg-white/10 transition-all text-sm flex items-center justify-center gap-2"
                   >
                     <span>🎧</span>
                     Get Expert Consultation
