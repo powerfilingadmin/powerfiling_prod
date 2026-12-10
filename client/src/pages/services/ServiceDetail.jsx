@@ -289,7 +289,7 @@ const ServiceDetail = () => {
               <img
                 src="/card-img/gst_image.png"
                 alt="GST"
-                className="hidden md:block w-44 h-44 object-contain object-bottom self-end flex-shrink-0 pl-4"
+                className="hidden md:block h-44 object-contain object-bottom self-end flex-shrink-0 pl-4"
               />
               {/* Content */}
               <div className="flex-1 flex flex-col justify-center items-center text-center py-8 px-6 text-white">
