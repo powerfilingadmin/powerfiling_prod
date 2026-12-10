@@ -1,5 +1,5 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle, Clock, Shield, AlertCircle, Award, ArrowLeft } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, Shield, AlertCircle, Award, ArrowLeft, Phone } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Navbar from '../frontend/Navbar';
 import Footer from '../frontend/Footer';
@@ -144,37 +144,39 @@ const ServiceDetail = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <section className="bg-blue-600 text-white pt-10 pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative bg-gradient-to-br from-blue-50 via-white to-blue-100 text-slate-900 pt-8 pb-24 overflow-hidden" style={{ backgroundImage: "url('/card-img/card.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <div className="absolute inset-0" />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-blue-100 hover:text-white text-sm font-semibold mb-8 transition-colors"
+            className="flex items-center gap-2 text-slate-600 hover:text-slate-900 text-sm font-semibold mb-5 border border-slate-200 bg-white/70 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
           >
             <ArrowLeft size={16} /> Back
           </button>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 items-center">
             {/* Left: Title + price + CTA */}
             <div>
-              <div className="inline-flex items-center gap-2 bg-white/15 border border-white/20 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest mb-5">
-                <ServiceIcon size={14} /> {service.title}
+              <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 rounded-lg px-3 py-1 text-xs font-bold uppercase tracking-widest mb-4">
+                <ServiceIcon size={13} /> {service.title}
               </div>
-              <h1 className="text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
+              <h1 className="text-4xl lg:text-5xl font-extrabold leading-tight mb-3 text-slate-900">
                 {serviceSeo[serviceId]?.h1 || service.title}
               </h1>
-              <p className="text-blue-100 text-lg mb-8 leading-relaxed">
+              <p className="text-slate-500 text-base mb-2 leading-relaxed">
                 {service.description}
               </p>
+              <div className="w-10 h-1 bg-blue-600 rounded-full mb-5" />
 
-              {/* Billing toggle — only shown for plans with a yearly option */}
+              {/* Billing toggle */}
               {hasYearlyOption && (
-                <div className="inline-flex items-center bg-white/15 border border-white/20 rounded-full p-1 mb-5">
+                <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-full p-1 mb-4">
                   <button
                     onClick={() => setBillingCycle("monthly")}
                     className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all ${
                       billingCycle === "monthly"
-                        ? "bg-white text-blue-600 shadow"
-                        : "text-white/80 hover:text-white"
+                        ? "bg-blue-600 text-white shadow"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     Monthly
@@ -183,28 +185,28 @@ const ServiceDetail = () => {
                     onClick={() => setBillingCycle("yearly")}
                     className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all ${
                       billingCycle === "yearly"
-                        ? "bg-white text-blue-600 shadow"
-                        : "text-white/80 hover:text-white"
+                        ? "bg-blue-600 text-white shadow"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     Yearly
-                    <span className="ml-1.5 text-xs font-bold text-green-300">Save ₹{(service.numericPrice * 12 - service.yearlyNumericPrice).toLocaleString("en-IN")}</span>
+                    <span className="ml-1.5 text-xs font-bold text-green-600">Save ₹{(service.numericPrice * 12 - service.yearlyNumericPrice).toLocaleString("en-IN")}</span>
                   </button>
                 </div>
               )}
 
               {/* Price */}
-              <div className="flex items-baseline gap-2 mb-6">
-                <span className="text-5xl font-extrabold">{displayPrice}</span>
-                <span className="text-blue-200 text-base font-medium">{priceSuffix}</span>
+              <div className="flex items-baseline gap-2 mb-5">
+                <span className="text-5xl font-black text-slate-900">{displayPrice}</span>
+                <span className="text-slate-400 text-base font-medium">{priceSuffix}</span>
               </div>
 
               {hasActivePurchase && (
-                <div className="mb-5 p-4 bg-green-500/20 border border-green-400/30 rounded-2xl flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-green-300 mt-0.5 flex-shrink-0" />
+                <div className="mb-5 p-4 bg-green-50 border border-green-200 rounded-2xl flex items-start gap-3">
+                  <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-bold text-white text-sm">Active Plan Found</p>
-                    <p className="text-green-100 text-xs mt-0.5">You've already purchased this. Click below to continue.</p>
+                    <p className="font-bold text-slate-800 text-sm">Active Plan Found</p>
+                    <p className="text-slate-500 text-xs mt-0.5">You've already purchased this. Click below to continue.</p>
                   </div>
                 </div>
               )}
@@ -213,17 +215,18 @@ const ServiceDetail = () => {
                 <button
                   onClick={handleStartFiling}
                   disabled={loadingPlan || !selectedPlan}
-                  className="inline-flex items-center justify-center gap-2 bg-white text-blue-600 px-8 py-4 rounded-2xl font-extrabold text-base hover:bg-blue-50 transition-all shadow-xl disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-7 py-3.5 rounded-2xl font-extrabold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
-                  {loadingPlan ? 'Checking...' : checkingStatus ? 'Verifying...' : hasActivePurchase ? 'Continue Filing' : 'Get Started Now'}
+                  {loadingPlan ? 'Checking...' : checkingStatus ? 'Verifying...' : hasActivePurchase ? 'Continue Filing' : `File Your ${service.title} Now`}
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
                 <a
-                  href="https://wa.me/+919784799904"
+                  href="https://wa.me/+919145890096"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/20 text-white px-6 py-4 rounded-2xl font-semibold text-sm hover:bg-white/20 transition-all"
+                  className="inline-flex items-center justify-center gap-2 bg-white border border-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-semibold text-sm hover:bg-slate-50 transition-all shadow-sm"
                 >
+                  <Phone className="w-4 h-4 text-green-500" />
                   Talk to an Expert
                 </a>
               </div>
@@ -237,10 +240,10 @@ const ServiceDetail = () => {
                 { icon: Clock, label: "Fast Turnaround", sub: "Filed within 2–5 business days" },
                 { icon: CheckCircle, label: "Accurate & Compliant", sub: "Zero-error filing, guaranteed" },
               ].map((stat, i) => (
-                <div key={i} className="bg-white/10 border border-white/10 rounded-2xl p-5">
-                  <stat.icon size={22} className="text-blue-200 mb-2" />
-                  <p className="font-extrabold text-white text-base leading-tight">{stat.label}</p>
-                  <p className="text-blue-200 text-xs mt-1 leading-relaxed">{stat.sub}</p>
+                <div key={i} className="bg-white/80 border-l-4 border-l-blue-500 border border-blue-100 rounded-2xl p-5 shadow-sm backdrop-blur-sm">
+                  <stat.icon size={20} className="text-blue-600 mb-2" />
+                  <p className="font-extrabold text-slate-800 text-sm leading-tight">{stat.label}</p>
+                  <p className="text-slate-500 text-xs mt-1 leading-relaxed">{stat.sub}</p>
                 </div>
               ))}
             </div>
@@ -252,8 +255,8 @@ const ServiceDetail = () => {
       <main className="flex-1 -mt-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
 
-        {/* What's Included — full width */}
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 mb-8">
+        {/* What's Included — overlapping hero */}
+          <div className="bg-white rounded-3xl shadow-lg border border-slate-100 p-8 mb-8 -mt-10 relative z-10">
               <h2 className="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center">
                   <CheckCircle size={16} className="text-blue-600" />
@@ -276,27 +279,44 @@ const ServiceDetail = () => {
           <RelatedLinks serviceId={serviceId} />
 
           {/* CTA Banner */}
-          <div className="bg-blue-600 rounded-3xl p-10 text-center text-white shadow-xl shadow-blue-900/10">
-            <h2 className="text-2xl font-extrabold mb-2">Ready to Get Started?</h2>
-            <p className="text-blue-100 mb-8 text-base">
-              Join thousands of satisfied customers who trust Powerfiling for their compliance needs.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={handleStartFiling}
-                disabled={loadingPlan || !selectedPlan}
-                className="bg-white text-blue-600 px-10 py-4 rounded-2xl font-extrabold hover:bg-blue-50 transition-colors disabled:opacity-75 disabled:cursor-not-allowed text-base"
-              >
-                {loadingPlan ? 'Checking...' : checkingStatus ? 'Verifying...' : hasActivePurchase ? 'Continue Filing' : `Get Started — ${displayPrice}`}
-              </button>
-              <a
-                href="https://wa.me/+919784799904"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white/10 border border-white/20 text-white px-8 py-4 rounded-2xl font-semibold hover:bg-white/20 transition-all text-base"
-              >
-                Get Expert Consultation
-              </a>
+          <div className="relative bg-blue-600 rounded-2xl overflow-hidden shadow-xl">
+            {/* Dot pattern - right side only */}
+            <div className="absolute right-0 top-0 w-1/3 h-full opacity-10"
+              style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '16px 16px' }}
+            />
+            <div className="relative flex items-stretch">
+              {/* Image — left, flush to bottom */}
+              <img
+                src="/card-img/gst_image.png"
+                alt="GST"
+                className="w-52 h-52 object-contain object-bottom self-end flex-shrink-0 pl-4"
+              />
+              {/* Content — left aligned */}
+              <div className="flex-1 flex flex-col justify-center items-center text-center py-8 px-6 text-white">
+                <h2 className="text-3xl font-extrabold mb-1">Ready to Get Started?</h2>
+                <p className="text-blue-100 text-sm mb-5">
+                  Let's make tax filing simple and hassle-free for your business needs.
+                </p>
+                <div className="flex flex-wrap gap-3 justify-center">
+                  <button
+                    onClick={handleStartFiling}
+                    disabled={loadingPlan || !selectedPlan}
+                    className="bg-white text-blue-600 px-7 py-3 rounded-full font-extrabold hover:bg-blue-50 transition-all shadow-md disabled:opacity-75 disabled:cursor-not-allowed text-sm flex items-center gap-2"
+                  >
+                    {loadingPlan ? 'Checking...' : checkingStatus ? 'Verifying...' : hasActivePurchase ? 'Continue Filing' : `Get Started — ${displayPrice}`}
+                    <span>→</span>
+                  </button>
+                  <a
+                    href="https://wa.me/+919784799904"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-2 border-white/60 text-white px-7 py-3 rounded-full font-semibold hover:bg-white/10 transition-all text-sm flex items-center gap-2"
+                  >
+                    <span>🎧</span>
+                    Get Expert Consultation
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 
