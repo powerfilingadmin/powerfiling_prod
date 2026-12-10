@@ -145,7 +145,8 @@ const ServiceDetail = () => {
 
       {/* Hero Banner */}
       <section className="relative bg-gradient-to-br from-blue-50 via-white to-blue-100 text-slate-900 pt-8 pb-24 overflow-hidden" style={{ backgroundImage: "url('/card-img/card.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
-        <div className="absolute inset-0" />
+        <div className="absolute inset-0 " />
+        <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-blue-500/30 to-transparent" />
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <button
             onClick={() => navigate(-1)}
