@@ -21,12 +21,13 @@ export const protect = async (req, res, next) => {
             const AdminModel = await getAdminModel();
 
             // Get user from the token - check Admin DB first then User DB
+            const sensitiveFields = '-password -otp -otpExpires -mobileOtp -mobileOtpExpires';
             let user = null;
             if (AdminModel) {
-                user = await AdminModel.findById(decoded.id).select('-password');
+                user = await AdminModel.findById(decoded.id).select(sensitiveFields);
             }
             if (!user) {
-                user = await User.findById(decoded.id).select('-password');
+                user = await User.findById(decoded.id).select(sensitiveFields);
             }
             
             req.user = user;
@@ -49,10 +50,13 @@ export const protect = async (req, res, next) => {
 
 export const authorize = (...roles) => {
     return (req, res, next) => {
-        if (!roles.includes(req.user.role)) {
+        if (!req.user || !roles.includes(req.user.role)) {
             return next(
-                new AppError(`User role ${req.user.role} is not authorized to access this route`, 403)
+                new AppError(`User role ${req.user?.role || 'unknown'} is not authorized to access this route`, 403)
             );
+        }
+        if (req.user.role === 'ca' && req.user.adminStatus !== 'approved') {
+            return next(new AppError('CA account is not approved for this action', 403));
         }
         next();
     };

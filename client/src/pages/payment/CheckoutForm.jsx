@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { load } from '@cashfreepayments/cashfree-js';
-import { getReferralCode, clearReferralCode } from '../../utils/referral/referral';
+import { getReferralCode } from '../../utils/referral/referral';
 import api from '../../api/axios';
 
 const resolveCashfreeMode = () => {
@@ -11,7 +11,7 @@ const resolveCashfreeMode = () => {
     return 'sandbox';
 };
 
-export default function CheckoutForm({ serviceId, planId, planName, amount: planPrice }) {
+export default function CheckoutForm({ serviceId, planId, planName, amount: planPrice, billingCycle = 'monthly' }) {
     const navigate = useNavigate();
     const [message, setMessage] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -36,12 +36,12 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
     // 2. FETCH suggested coupons for this plan on mount:
     useEffect(() => {    
     if (!planId) return;
-    setLoadingSuggestedPlans(true)
-    api.get(`/coupons/suggested?planId=${planId}`)
+    setLoadingSuggestedPlans(true);
+    api.get(`/coupons/suggested?planId=${planId}&billingCycle=${billingCycle}`)
         .then(({ data }) => setSuggestedCoupons(data.data || []))
-        .then(()=>setLoadingSuggestedPlans(false))
-        .catch(() => setSuggestedCoupons([]));
-    }, [planId]);
+        .catch(() => setSuggestedCoupons([]))
+        .finally(() => setLoadingSuggestedPlans(false));
+    }, [planId, billingCycle]);
 
     // 3. VALIDATE handler (works for both fixed + percentage, backend returns final values):
     const handleApplyCoupon = async (codeOverride) => {
@@ -50,14 +50,14 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
     setCouponValidating(true);
     setCouponMsg({ text: '', type: '' });
     try {
-        const { data } = await api.post('/coupons/validate', { code: codeToApply.trim(), planId });
+        const { data } = await api.post('/coupons/validate', { code: codeToApply.trim(), planId, billingCycle });
         if (data.success) {
             setCouponCode(data.data.code);
             setCouponData(data.data);
             setCouponMsg({ text: data.message, type: 'success' });
         }
     } catch (err) {
-        setCouponMsg({ text: err.response?.data?.error || err.response.data.message, type: 'error' });
+        setCouponMsg({ text: err.response?.data?.error || err.response?.data?.message || 'Could not apply coupon', type: 'error' });
     } finally {
         setCouponValidating(false);
     }
@@ -112,7 +112,6 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
     const disableCashback = useReferralCoins && referralCoinsToUse >= maxCoinDiscount;
     const disableReferral = useCashbackCoins && cashbackCoinsToUse >= maxCoinDiscount;
     const finalPrice = Math.max(planPrice - totalCoinDiscount - (couponData?.actualDiscount || 0), 1);
-    console.log(finalPrice)
 
     const handleValidateReferral = async () => {
         if (!referralCode.trim()) return;
@@ -155,6 +154,7 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
             const { data: orderData } = await api.post('/payments/create-order', {
                 planId,
                 serviceId,
+                billingCycle,
                 couponCode: couponData?.code || '',
                 referralCode,
                 referralCoinsUsed: referralCoinsToUse,
@@ -209,53 +209,32 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
 
             // Always match SDK mode to backend — prevents sandbox/production session mismatch
             const checkoutMode = orderData.cashfreeMode || resolveCashfreeMode();
-            const checkoutCashfree = await load({ mode: checkoutMode });
+            const checkoutCashfree =
+                checkoutMode === resolveCashfreeMode() && cashfree
+                    ? cashfree
+                    : await load({ mode: checkoutMode });
 
             const result = await checkoutCashfree.checkout({
                 paymentSessionId: orderData.paymentSessionId,
                 redirectTarget: '_self',
             });
 
-            // With redirectTarget _self, user leaves this page — only handle inline/modal errors
+            // With redirectTarget _self, the browser navigates to Cashfree and returns to /payment-success.
+            // Only handle immediate SDK errors here; do not prematurely call /payments/confirm before redirect.
             if (result?.error) {
-                setIsLoading(false);
                 navigate('/payment-failed', {
                     replace: true,
                     state: {
                         errorMessage: result.error.message || 'Payment was cancelled or failed.',
                         transactionId: orderData.orderId,
+                        planId,
                         planName,
                         serviceId,
+                        amount: planPrice,
+                        billingCycle,
                     },
                 });
                 return;
-            }
-
-            const { data: confirmData } = await api.post('/payments/confirm', {
-                orderId: orderData.orderId,
-            });
-
-            if (confirmData.success && confirmData.purchaseId) {
-                clearReferralCode();
-                navigate('/payment-success', {
-                    replace: true,
-                    state: {
-                        transactionId: orderData.orderId,
-                        serviceId: confirmData.serviceId || serviceId,
-                        purchaseId: confirmData.purchaseId,
-                        planName: confirmData.planName || planName,
-                    },
-                });
-            } else {
-                navigate('/payment-failed', {
-                    replace: true,
-                    state: {
-                        errorMessage: 'Payment could not be confirmed. Please try again.',
-                        transactionId: orderData.orderId,
-                        planName,
-                        serviceId,
-                    },
-                });
             }
         } catch (err) {
             console.error('Payment error:', err);
@@ -270,8 +249,11 @@ export default function CheckoutForm({ serviceId, planId, planName, amount: plan
                 state: {
                     errorMessage: errMsg,
                     transactionId: err.response?.data?.transactionId || null,
+                    planId,
                     planName,
                     serviceId,
+                    amount: planPrice,
+                    billingCycle,
                 },
             });
         } finally {

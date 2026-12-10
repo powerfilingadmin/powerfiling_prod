@@ -69,7 +69,6 @@ passport.use(
                     name: profile.displayName,
                     email: profile.emails[0].value,
                     password: 'google-login-dummy-password-' + Date.now(),
-                    mobile: `G-${profile.id}`,
                     isMobileVerified: false,
                     isEmailVerified: true,
                     role: 'user' // All new users start with 'user' role until approved

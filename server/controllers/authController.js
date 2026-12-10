@@ -269,13 +269,14 @@ export const resendOTP = asyncHandler(async (req, res, next) => {
 // @access    Private
 export const getMe = asyncHandler(async (req, res, next) => {
     // Check Admin DB first then User DB
+    const sensitiveFields = '-password -otp -otpExpires -mobileOtp -mobileOtpExpires';
     const AdminModel = await getAdminModel();
     let user = null;
     if (AdminModel) {
-        user = await AdminModel.findById(req.user.id);
+        user = await AdminModel.findById(req.user.id).select(sensitiveFields);
     }
     if (!user) {
-        user = await User.findById(req.user.id);
+        user = await User.findById(req.user.id).select(sensitiveFields);
     }
 
     res.status(200).json({
@@ -355,9 +356,10 @@ export const googleCallback = asyncHandler(async (req, res, next) => {
 // @route     GET /api/v1/auth/users
 // @access    Private/Admin
 export const getUsers = asyncHandler(async (req, res, next) => {
-    const regularUsers = await User.find();
+    const sensitiveFields = '-password -otp -otpExpires -mobileOtp -mobileOtpExpires';
+    const regularUsers = await User.find().select(sensitiveFields);
     const AdminModel = await getAdminModel();
-    const adminUsers = AdminModel ? await AdminModel.find() : [];
+    const adminUsers = AdminModel ? await AdminModel.find().select(sensitiveFields) : [];
 
     // Map admin users to ensure consistency and combine
     const allUsers = [...regularUsers, ...adminUsers];

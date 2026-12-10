@@ -31,14 +31,25 @@ export const notifyPaymentFailed = async ({ orderId, userId, reason }) => {
     }
 
     try {
-        await sendEmail({
+        const emailResult = await sendEmail({
             email: user.email,
             subject: 'Payment Not Completed - Powerfiling',
             message: `Your payment for ${pending.planName} was not completed. Reference: ${orderId}. ${reason || ''}`,
             html: getPaymentFailedTemplate(user, pending, { orderId, reason }),
         });
+        if (!emailResult?.id) {
+            await PendingPayment.updateOne(
+                { _id: pending._id },
+                { $set: { failureEmailSent: false } }
+            );
+            return { sent: false };
+        }
         return { sent: true };
     } catch (err) {
+        await PendingPayment.updateOne(
+            { _id: pending._id },
+            { $set: { failureEmailSent: false } }
+        );
         console.error('[Payment] Failed payment email error:', err.message);
         return { sent: false };
     }
@@ -50,14 +61,12 @@ const verifyCashfreePayment = async (orderId, pending) => {
 
     if (!isOrderPaid(cashfreeOrder)) {
         const failureReason = getPaymentOutcomeMessage(orderStatus);
-        setImmediate(() => {
-            notifyPaymentFailed({
-                orderId,
-                userId: pending.userId,
-                reason: failureReason,
-            }).catch((err) => {
-                console.error('[Payment] Failed payment email error:', err.message);
-            });
+        await notifyPaymentFailed({
+            orderId,
+            userId: pending.userId,
+            reason: failureReason,
+        }).catch((err) => {
+            console.error('[Payment] Failed payment email error:', err.message);
         });
         throw new AppError(failureReason, 400);
     }
@@ -253,34 +262,32 @@ export const fulfillPurchaseFromOrder = async ({ orderId, userId }) => {
         await User.findByIdAndUpdate(userId, { $push: { purchasedPlans: purchase._id } });
         await PendingPayment.updateOne({ _id: claimed._id }, { $set: { status: 'completed' } });
 
-        setImmediate(async () => {
-            try {
-                if (claimed.referralCode && !user.referredBy && !user.referralRewardCredited) {
-                    const decodedId = Buffer.from(claimed.referralCode, 'base64').toString('utf-8');
-                    if (/^[a-f\d]{24}$/i.test(decodedId) && decodedId !== userId.toString()) {
-                        const buyer = await User.findById(userId);
-                        if (buyer && !buyer.referredBy) {
-                            buyer.referredBy = decodedId;
-                            await buyer.save({ validateBeforeSave: false });
-                        }
+        try {
+            if (claimed.referralCode && !user.referredBy && !user.referralRewardCredited) {
+                const decodedId = Buffer.from(claimed.referralCode, 'base64').toString('utf-8');
+                if (/^[a-f\d]{24}$/i.test(decodedId) && decodedId !== userId.toString()) {
+                    const buyer = await User.findById(userId);
+                    if (buyer && !buyer.referredBy) {
+                        buyer.referredBy = decodedId;
+                        await buyer.save({ validateBeforeSave: false });
                     }
                 }
-
-                await creditReferralCoins({ buyerUserId: userId, planName: claimed.planName });
-                await creditCashbackCoins({ buyerUserId: userId, planName: claimed.planName });
-
-                if (plan) {
-                    await sendEmail({
-                        email: user.email,
-                        subject: 'Payment Successful - Powerfiling Receipt',
-                        message: `You have successfully purchased ${plan.name}. Transaction ID: ${orderId}`,
-                        html: getInvoiceTemplate(user, purchase, plan),
-                    });
-                }
-            } catch (err) {
-                console.error('[Payment] Non-critical post-payment task failed:', err);
             }
-        });
+
+            await creditReferralCoins({ buyerUserId: userId, planName: claimed.planName });
+            await creditCashbackCoins({ buyerUserId: userId, planName: claimed.planName });
+
+            if (plan && user.email) {
+                await sendEmail({
+                    email: user.email,
+                    subject: 'Payment Successful - Powerfiling Receipt',
+                    message: `You have successfully purchased ${plan.name}. Transaction ID: ${orderId}`,
+                    html: getInvoiceTemplate(user, purchase, plan),
+                });
+            }
+        } catch (err) {
+            console.error('[Payment] Non-critical post-payment task failed:', err);
+        }
 
         return {
             purchase,

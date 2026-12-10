@@ -66,10 +66,15 @@ const syncPlans = async () => {
         let updatedCount = 0;
         for (const plan of plans) {
             const id = planIdMapping[plan.name];
-            if (id && plansConfig[id] && plan.price !== plansConfig[id].price) {
-                plan.price = plansConfig[id].price;
-                await plan.save();
-                updatedCount++;
+            if (id && plansConfig[id]) {
+                const targetPrice = plansConfig[id].price;
+                const targetYearlyPrice = plansConfig[id].yearlyPrice ?? null;
+                if (plan.price !== targetPrice || (plan.yearlyPrice ?? null) !== targetYearlyPrice) {
+                    plan.price = targetPrice;
+                    plan.yearlyPrice = targetYearlyPrice;
+                    await plan.save();
+                    updatedCount++;
+                }
             }
         }
         console.log(`Database plans synchronized with plansConfig.json (${updatedCount} updated)`);
@@ -118,23 +123,26 @@ app.use((req, res, next) => {
 // Enable CORS - Place this at the very top of middleware stack
 const allowedOrigins = [
     'http://localhost:5173',
-    'https://powerfiling.com'
+    'https://powerfiling.com',
+    'https://www.powerfiling.com'
 ];
+
+const isOriginAllowed = (origin) => {
+    if (!origin) return true;
+    return (
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+    );
+};
 
 app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (origin) {
-        // More flexible check for Vercel and local domains
-        const isAllowed = allowedOrigins.includes(origin) || 
-                         origin.endsWith('.vercel.app') || 
-                         origin.includes('localhost');
-        
-        if (isAllowed) {
-            res.header('Access-Control-Allow-Origin', origin);
-            res.header('Access-Control-Allow-Credentials', 'true');
-            res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS,PATCH');
-            res.header('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization');
-        }
+    if (origin && isOriginAllowed(origin)) {
+        res.header('Access-Control-Allow-Origin', origin);
+        res.header('Access-Control-Allow-Credentials', 'true');
+        res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS,PATCH');
+        res.header('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization');
     }
 
     // Handle OPTIONS preflight immediately with 200 OK
@@ -147,11 +155,7 @@ app.use((req, res, next) => {
 // Primary CORS middleware for standard routes
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        const isAllowed = allowedOrigins.includes(origin) || 
-                         origin.endsWith('.vercel.app') || 
-                         origin.includes('localhost');
-        callback(null, isAllowed);
+        callback(null, isOriginAllowed(origin));
     },
     credentials: true
 }));
