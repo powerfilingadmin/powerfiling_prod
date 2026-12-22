@@ -16,3 +16,52 @@
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
+
+.company-marquee {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+.company-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 1rem;
+  animation: company-marquee 32s linear infinite;
+}
+
+.company-marquee-track-reverse {
+  animation-name: company-marquee-reverse;
+  animation-duration: 28s;
+}
+
+.company-marquee-group {
+  display: flex;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.company-marquee:hover .company-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes company-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 0.5rem)); }
+}
+
+@keyframes company-marquee-reverse {
+  from { transform: translateX(calc(-50% - 0.5rem)); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-marquee-track {
+    animation: none;
+  }
+
+  .company-marquee {
+    overflow-x: auto;
+  }
+}

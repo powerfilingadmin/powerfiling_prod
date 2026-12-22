@@ -76,6 +76,45 @@ const Home = () => {
     }
   ];
 
+  const trustedCompanies = [
+    { name: "Accenture", logo: "/company-logos/accenture.svg" },
+    { name: "TCS", logo: "/company-logos/tcs.svg" },
+    { name: "Adobe", logo: "/company-logos/adobe.png" },
+    { name: "Infosys", logo: "/company-logos/infosys.svg" },
+    { name: "Google", logo: "/company-logos/google.svg" },
+    { name: "Cognizant", logo: "/company-logos/cognizant.ico" },
+    { name: "Intel", logo: "/company-logos/intel.svg" },
+    // { name: "SMS Hospital Jaipur" },
+    { name: "Grinarsoft" },
+    { name: "Genpact", logo: "/company-logos/genpact.ico" },
+    { name: "PNB", logo: "/company-logos/pnb.ico" },
+    { name: "SBI" },
+    { name: "HDFC", logo: "/company-logos/hdfcbank.svg" },
+    { name: "Blinkit", logo: "/company-logos/blinkit.ico" },
+  ];
+
+  const CompanyLogo = ({ company }) => {
+    const [logoFailed, setLogoFailed] = useState(!company.logo);
+
+    return (
+      <>
+        {company.logo && !logoFailed && (
+          <img
+            src={company.logo}
+            alt={`${company.name} logo`}
+            className="max-h-9 max-w-[120px] object-contain"
+            onError={() => setLogoFailed(true)}
+          />
+        )}
+        {logoFailed && (
+          <span className="text-slate-700 font-bold text-center text-sm sm:text-base">
+            {company.name}
+          </span>
+        )}
+      </>
+    );
+  };
+
   const handleSuggest = () => {
     if (selectedIncome.length === 0) return;
     if (selectedIncome.includes("business")) setSuggestedITR("ITR-3 or ITR-4");
@@ -560,6 +599,42 @@ const Home = () => {
               Delivering Reliable Tax, GST & Compliance Solutions with Expert Support
             </p>
           </div>
+        </div>
+      </section>
+
+        {/* Trusted Companies */}
+      <section className="py-10 bg-white border-y border-slate-100">
+        <div className="overflow-hidden">
+          <p className="text-center px-4 text-sm sm:text-base font-bold uppercase tracking-[0.18em] text-slate-500 mb-7">
+            Trusted by professionals working with leading organisations
+          </p>
+          {[trustedCompanies.slice(0, 7), trustedCompanies.slice(7)].map((rowCompanies, rowIndex) => (
+            <div
+              key={rowIndex}
+              className={`company-marquee ${rowIndex === 0 ? "mb-3" : ""}`}
+              role="region"
+              aria-label={rowIndex === 0 ? "Trusted companies, first row" : "Trusted companies, second row"}
+            >
+              <div className={`company-marquee-track ${rowIndex === 1 ? "company-marquee-track-reverse" : ""}`}>
+                {[0, 1].map((copy) => (
+                  <div
+                    key={copy}
+                    className="company-marquee-group"
+                    aria-hidden={copy === 1 ? "true" : undefined}
+                  >
+                    {rowCompanies.map((company) => (
+                      <div
+                        key={`${rowIndex}-${copy}-${company.name}`}
+                        className="shrink-0 min-w-[150px] min-h-16 px-5 py-4 rounded-2xl border border-slate-100 bg-slate-50/70 text-slate-700 font-bold text-center text-sm sm:text-base flex items-center justify-center hover:border-blue-200 hover:bg-blue-50/60 hover:text-blue-700 transition-all duration-300"
+                      >
+                        <CompanyLogo company={company} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
